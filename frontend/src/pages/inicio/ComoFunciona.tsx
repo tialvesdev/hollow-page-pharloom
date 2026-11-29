@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Ornamento } from '../../components/Ornamento';
-import { foto } from './dados';
+import { Explorar } from './Explorar';
 import { useAoVer } from './useAoVer';
 
 /** Agulhas no mapa das regiões: x e y em porcentagem da imagem, e quantos posts tem ali. */
@@ -22,15 +22,18 @@ function Etapa({
   titulo,
   children,
   tela,
+  larga,
 }: {
   n: number;
   titulo: string;
   children: ReactNode;
   tela: ReactNode;
+  /** A tela ocupa a largura toda, embaixo do texto. */
+  larga?: boolean;
 }) {
   const [ref, visto] = useAoVer<HTMLLIElement>(0.35);
   return (
-    <li ref={ref} className={`etapa${visto ? ' vivo' : ''}`}>
+    <li ref={ref} className={`etapa${larga ? ' etapa--larga' : ''}${visto ? ' vivo' : ''}`}>
       <div className="etapa__texto">
         <span className="etapa__n" aria-hidden="true">
           {n}
@@ -101,49 +104,9 @@ export function ComoFunciona() {
           A região abre no mapa de salas, igual ao jogo, sala por sala.
         </Etapa>
 
-        <Etapa
-          n={3}
-          titulo="Pare"
-          tela={
-            <figure className="etapa__tela etapa__tela--sala">
-              <div className="sala-perto" role="img" aria-label="A sala do banco de Moss Grotto">
-                <Ornamento id="agulha" className="pino-s" style={{ left: '30%', top: '62%' }} />
-              </div>
-              <div className="ficha-sala">
-                <div>
-                  <h4>Sala do banco</h4>
-                  <small>Moss Grotto · 3 posts</small>
-                </div>
-                <div className="mini-post">
-                  <span
-                    className="mini-post__th"
-                    style={{ backgroundImage: `url(${foto('r', 6)})` }}
-                  />
-                  <span>
-                    <b>@lira</b> deixou uma fanart
-                  </span>
-                </div>
-                <div className="mini-post">
-                  <span className="mini-post__th mini-post__th--ic" aria-hidden="true">
-                    ♪
-                  </span>
-                  <span>
-                    <b>@maru</b> postou um cover
-                  </span>
-                </div>
-                <div className="mini-post">
-                  <span className="mini-post__th mini-post__th--ic" aria-hidden="true">
-                    ❝
-                  </span>
-                  <span>
-                    <b>@vel</b>: dá pra subir pela parede da esquerda antes do primeiro chefe.
-                  </span>
-                </div>
-              </div>
-            </figure>
-          }
-        >
-          A agulha da sala abre o que deixaram ali: desenho, cover, dica.
+        <Etapa n={3} titulo="Ande e pare" larga tela={<Explorar />}>
+          Dentro da sala, o cenário é o do jogo. Cada agulha marca um lugar exato, como um cogumelo
+          ou uma argola da ponte. Pare nela para ver o que deixaram ali.
         </Etapa>
       </ol>
     </section>

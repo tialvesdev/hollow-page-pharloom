@@ -63,4 +63,23 @@ describe('Inicio', () => {
     await usuario.click(screen.getByRole('button', { name: 'Carretel' }));
     expect(screen.getByRole('img', { name: 'Insígnia Carretel' })).toBeInTheDocument();
   });
+
+  it('deixa andar pelas salas e abrir o que tem em cada agulha', async () => {
+    vi.stubGlobal('fetch', sessao(null));
+    montar();
+    const usuario = userEvent.setup();
+
+    await usuario.click(screen.getByRole('button', { name: /A forja/ }));
+    expect(screen.getByRole('img', { name: 'A forja, em Deep Docks' })).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('button', { name: 'Perto da forjadora, 4 posts' }));
+    expect(screen.getByRole('button', { name: 'Perto da forjadora, 4 posts' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getAllByRole('heading', { name: 'Perto da forjadora' }).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.getAllByText('e mais 2 neste ponto').length).toBeGreaterThan(0);
+  });
 });

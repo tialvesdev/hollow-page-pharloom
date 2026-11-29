@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LinkSeta } from '../../components/base';
 import { useSessaoQuery } from '../../features/auth/authApi';
 import { ComoFunciona } from './ComoFunciona';
+import { FundoVivo, type Clima } from './FundoVivo';
 import { Final } from './Final';
 import { Hero } from './Hero';
 import { Intuito } from './Intuito';
@@ -76,12 +77,49 @@ function FeitoPorFa() {
   );
 }
 
+/** Clima do fundo em cada seção: primeiro as brasas, depois os sonhos, no fim o vazio. */
+const CLIMAS: [string, Clima][] = [
+  ['topo-da-pagina', 'nenhum'],
+  ['como-funciona', 'brasas'],
+  ['intuito', 'brasas'],
+  ['posts', 'sonhos'],
+  ['perso', 'sonhos'],
+  ['fa', 'vazio'],
+  ['final', 'vazio'],
+];
+
+/** Qual seção está passando pelo meio da tela. */
+function useClima() {
+  const [clima, setClima] = useState<Clima>('nenhum');
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          if (!e.isIntersecting) continue;
+          const achado = CLIMAS.find(([id]) => id === e.target.id);
+          if (achado) setClima(achado[1]);
+        }
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    CLIMAS.forEach(([id]) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, []);
+  return clima;
+}
+
 export function Inicio() {
   const { data: conta } = useSessaoQuery();
   const logado = Boolean(conta);
+  const clima = useClima();
 
   return (
     <div className="inicio">
+      <FundoVivo clima={clima} />
       <Topo logado={logado} />
       <main>
         <Hero logado={logado} />
