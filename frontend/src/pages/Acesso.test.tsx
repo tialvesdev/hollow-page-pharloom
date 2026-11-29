@@ -14,15 +14,16 @@ function resposta(status: number, corpo?: unknown) {
   });
 }
 
+const RESPONDIDO = { evita: true, hollowKnight: 'TERMINOU', silksong: 'ATO1' };
+const LIRA = { id: '1', nome: 'lira', email: 'lira@exemplo.test', spoilers: RESPONDIDO };
+
 /** Simula a API: /auth/eu responde 401 até alguém entrar. */
-function apiFalsa(entrar: (corpo: Record<string, string>) => Response) {
+function apiFalsa(entrar: (corpo: Record<string, string>) => Response, conta: object = LIRA) {
   let logado = false;
   return vi.fn(async (req: Request) => {
     const url = new URL(req.url);
     if (url.pathname.endsWith('/auth/eu')) {
-      return logado
-        ? resposta(200, { id: '1', nome: 'lira', email: 'lira@exemplo.test' })
-        : resposta(401);
+      return logado ? resposta(200, conta) : resposta(401);
     }
     if (url.pathname.endsWith('/auth/entrar')) {
       const r = entrar(await req.json());
@@ -41,6 +42,7 @@ function montar(modo: 'entrar' | 'criar') {
           <Route path="/entrar" element={<Acesso modo="entrar" />} />
           <Route path="/criar-conta" element={<Acesso modo="criar" />} />
           <Route path="/mapa" element={<p>tela do mapa</p>} />
+          <Route path="/primeiros-passos" element={<p>perguntas de spoiler</p>} />
         </Routes>
       </MemoryRouter>
     </Provider>,
@@ -87,12 +89,25 @@ describe('Acesso', () => {
   it('leva para o mapa depois de entrar', async () => {
     vi.stubGlobal(
       'fetch',
-      apiFalsa(() => resposta(200, { id: '1', nome: 'lira', email: 'lira@exemplo.test' })),
+      apiFalsa(() => resposta(200, LIRA)),
     );
     montar('entrar');
     await userEvent.type(screen.getByLabelText('E-mail'), 'lira@exemplo.test');
     await userEvent.type(screen.getByLabelText('Senha'), 'senha-forte-1');
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(await screen.findByText('tela do mapa')).toBeInTheDocument();
+  });
+
+  it('manda para as perguntas de spoiler quem ainda não respondeu', async () => {
+    const nova = { ...LIRA, spoilers: null };
+    vi.stubGlobal(
+      'fetch',
+      apiFalsa(() => resposta(200, nova), nova),
+    );
+    montar('entrar');
+    await userEvent.type(screen.getByLabelText('E-mail'), 'lira@exemplo.test');
+    await userEvent.type(screen.getByLabelText('Senha'), 'senha-forte-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('perguntas de spoiler')).toBeInTheDocument();
   });
 });

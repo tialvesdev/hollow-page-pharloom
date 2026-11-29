@@ -1,6 +1,21 @@
 import { api } from '../../app/api';
 
-export type Conta = { id: string; nome: string; email: string };
+export type ProgressoHK =
+  | 'NAO_JOGOU'
+  | 'INICIO'
+  | 'GREENPATH'
+  | 'CIDADE'
+  | 'MEIO'
+  | 'FINAL'
+  | 'TERMINOU';
+export type ProgressoSilksong = 'NAO_JOGOU' | 'INICIO' | 'ATO1' | 'ATO2' | 'ATO3' | 'TERMINOU';
+/** Respostas do primeiro acesso. A API manda null enquanto a pessoa não respondeu. */
+export type Spoilers = {
+  evita: boolean;
+  hollowKnight: ProgressoHK | null;
+  silksong: ProgressoSilksong | null;
+};
+export type Conta = { id: string; nome: string; email: string; spoilers: Spoilers | null };
 export type DadosEntrada = { email: string; senha: string };
 export type DadosCadastro = { nome: string; email: string; senha: string };
 
@@ -24,6 +39,14 @@ export const authApi = api.injectEndpoints({
       query: (corpo) => ({ url: '/auth/cadastro', method: 'POST', body: corpo }),
       invalidatesTags: ['Sessao'],
     }),
+    responderSpoilers: b.mutation<Conta, Spoilers>({
+      query: (corpo) => ({ url: '/conta/spoilers', method: 'PUT', body: corpo }),
+      // A resposta já é a conta atualizada: grava direto no cache da sessão.
+      async onQueryStarted(_corpo, { dispatch, queryFulfilled }) {
+        const { data } = await queryFulfilled;
+        dispatch(authApi.util.upsertQueryData('sessao', undefined, data));
+      },
+    }),
     sair: b.mutation<void, void>({
       query: () => ({ url: '/auth/sair', method: 'POST' }),
       invalidatesTags: ['Sessao'],
@@ -31,4 +54,10 @@ export const authApi = api.injectEndpoints({
   }),
 });
 
-export const { useSessaoQuery, useEntrarMutation, useCadastrarMutation, useSairMutation } = authApi;
+export const {
+  useSessaoQuery,
+  useEntrarMutation,
+  useCadastrarMutation,
+  useResponderSpoilersMutation,
+  useSairMutation,
+} = authApi;

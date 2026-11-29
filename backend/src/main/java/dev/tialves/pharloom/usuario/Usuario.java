@@ -1,7 +1,10 @@
 package dev.tialves.pharloom.usuario;
 
+import dev.tialves.pharloom.conta.Progresso;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
@@ -29,6 +32,21 @@ public class Usuario {
 
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
+
+    @Column(name = "evita_spoiler")
+    private Boolean evitaSpoiler;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "progresso_hk", length = 16)
+    private Progresso.HollowKnight progressoHk;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "progresso_silksong", length = 16)
+    private Progresso.Silksong progressoSilksong;
+
+    /** Quando a pessoa respondeu as perguntas do primeiro acesso; nulo se ainda não respondeu. */
+    @Column(name = "primeiros_passos_em")
+    private Instant primeirosPassosEm;
 
     protected Usuario() {}
 
@@ -67,5 +85,29 @@ public class Usuario {
 
     public Instant getCriadoEm() {
         return criadoEm;
+    }
+
+    /** Quem não liga para spoiler não precisa dizer até onde jogou. */
+    public void responderSpoilers(boolean evita, Progresso.HollowKnight hk, Progresso.Silksong silksong) {
+        this.evitaSpoiler = evita;
+        this.progressoHk = evita ? hk : null;
+        this.progressoSilksong = evita ? silksong : null;
+        this.primeirosPassosEm = Instant.now();
+    }
+
+    public Boolean getEvitaSpoiler() {
+        return evitaSpoiler;
+    }
+
+    public Progresso.HollowKnight getProgressoHk() {
+        return progressoHk;
+    }
+
+    public Progresso.Silksong getProgressoSilksong() {
+        return progressoSilksong;
+    }
+
+    public boolean fezPrimeirosPassos() {
+        return primeirosPassosEm != null;
     }
 }

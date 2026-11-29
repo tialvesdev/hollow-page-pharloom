@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { lerErro } from '../app/api';
-import { Brasas } from '../components/Brasas';
-import { Campo, Divisor, LinkSeta, Moldura } from '../components/base';
+import { CenaDeArea } from '../components/CenaDeArea';
+import { Campo, LinkSeta } from '../components/base';
 import { useCadastrarMutation, useEntrarMutation, useSessaoQuery } from '../features/auth/authApi';
 import { validar, type Erros, type Modo } from '../features/auth/validar';
 import './acesso.css';
@@ -24,7 +24,8 @@ export function Acesso({ modo }: { modo: Modo }) {
   const criando = modo === 'criar';
   const enviando = estadoEntrar.isLoading || estadoCadastrar.isLoading;
 
-  if (conta) return <Navigate to={voltarPara} replace />;
+  // Quem já entrou não precisa desta tela; quem ainda não respondeu as perguntas vai para elas.
+  if (conta) return <Navigate to={conta.spoilers ? voltarPara : '/primeiros-passos'} replace />;
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -33,9 +34,10 @@ export function Acesso({ modo }: { modo: Modo }) {
     setErros(achados);
     if (Object.keys(achados).length) return;
     try {
-      if (criando) await cadastrar({ nome: nome.trim(), email: email.trim(), senha }).unwrap();
-      else await entrar({ email: email.trim(), senha }).unwrap();
-      navegar(voltarPara, { replace: true });
+      const nova = criando
+        ? await cadastrar({ nome: nome.trim(), email: email.trim(), senha }).unwrap()
+        : await entrar({ email: email.trim(), senha }).unwrap();
+      navegar(nova.spoilers ? voltarPara : '/primeiros-passos', { replace: true });
     } catch (falha) {
       const { mensagem, campos } = lerErro(falha);
       setErros(campos);
@@ -45,31 +47,48 @@ export function Acesso({ modo }: { modo: Modo }) {
 
   return (
     <div className={`acesso acesso--${modo}`}>
-      <div className="acesso__fundo" aria-hidden="true" />
-      <Brasas quantidade={50} />
-      <header className="acesso__topo envelope">
-        <LinkSeta to="/">Voltar ao início</LinkSeta>
-      </header>
-      <main className="acesso__palco envelope">
-        <Moldura className="acesso__painel">
-          <form className="acesso__form" onSubmit={enviar} noValidate>
-            <div className="acesso__cabeca">
-              <span className="acesso__rotulo">Hollow Page Pharloom</span>
-              <h1>{criando ? 'Criar conta' : 'Entrar'}</h1>
-              <Divisor />
-              <p>
-                {criando
-                  ? 'Um nome, um e-mail e uma senha. O resto você monta depois, explorando.'
-                  : 'Bem-vindo de volta. Seu vessel está no último banco em que sentou.'}
-              </p>
-            </div>
+      {criando ? (
+        <CenaDeArea
+          img="/img/musgo.webp"
+          alt="Hornet em Moss Grotto, ao lado de uma gaiola coberta de musgo"
+          foco="72% 50%"
+          area="Moss Grotto"
+        />
+      ) : (
+        <CenaDeArea
+          img="/img/docas.webp"
+          alt="Hornet chegando em Deep Docks, com o letreiro da área"
+          foco="42% 50%"
+        />
+      )}
 
-            {erroGeral && (
-              <p className="aviso-erro" role="alert">
-                {erroGeral}
+      <main className="acesso__lado">
+        <nav className="acesso__topo" aria-label="Navegação">
+          <LinkSeta to="/">Voltar ao início</LinkSeta>
+        </nav>
+
+        <form className="acesso__form" onSubmit={enviar} noValidate>
+          <header className="acesso__cabeca">
+            <h1>{criando ? 'Criar conta' : 'Entrar'}</h1>
+            <p className="acesso__lore">
+              {criando
+                ? 'Toda jornada começa em Moss Grotto.'
+                : 'Seu vessel está no último banco em que sentou.'}
+            </p>
+            {criando && (
+              <p className="acesso__nota">
+                Depois, três perguntas rápidas para o site não estragar o jogo para você.
               </p>
             )}
+          </header>
 
+          {erroGeral && (
+            <p className="aviso-erro" role="alert">
+              {erroGeral}
+            </p>
+          )}
+
+          <div className="acesso__campos">
             {criando && (
               <Campo
                 rotulo="Nome de usuário"
@@ -104,7 +123,9 @@ export function Acesso({ modo }: { modo: Modo }) {
               erro={erros.senha}
               dica={criando ? 'Pelo menos 8 caracteres.' : undefined}
             />
+          </div>
 
+          <div className="acesso__fim">
             <button type="submit" className="bt bt--largo" disabled={enviando}>
               {enviando
                 ? criando
@@ -114,15 +135,14 @@ export function Acesso({ modo }: { modo: Modo }) {
                   ? 'Criar conta'
                   : 'Entrar'}
             </button>
-
             <p className="acesso__troca">
               {criando ? 'Já tem conta? ' : 'Ainda não tem conta? '}
               <Link to={criando ? '/entrar' : '/criar-conta'} state={local.state}>
                 {criando ? 'Entrar' : 'Criar conta'}
               </Link>
             </p>
-          </form>
-        </Moldura>
+          </div>
+        </form>
       </main>
     </div>
   );

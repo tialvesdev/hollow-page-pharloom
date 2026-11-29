@@ -1,5 +1,6 @@
 package dev.tialves.pharloom.auth;
 
+import dev.tialves.pharloom.conta.Progresso;
 import dev.tialves.pharloom.usuario.Usuario;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -29,9 +30,15 @@ public final class AuthDtos {
             @NotBlank(message = "Informe seu e-mail.") String email,
             @NotBlank(message = "Informe sua senha.") String senha) {}
 
-    public record Conta(UUID id, String nome, String email) {
+    /** As respostas do primeiro acesso; nulo enquanto a pessoa não respondeu. */
+    public record Spoilers(boolean evita, Progresso.HollowKnight hollowKnight, Progresso.Silksong silksong) {}
+
+    public record Conta(UUID id, String nome, String email, Spoilers spoilers) {
         public static Conta de(Usuario u) {
-            return new Conta(u.getId(), u.getNome(), u.getEmail());
+            Spoilers s = u.fezPrimeirosPassos()
+                    ? new Spoilers(Boolean.TRUE.equals(u.getEvitaSpoiler()), u.getProgressoHk(), u.getProgressoSilksong())
+                    : null;
+            return new Conta(u.getId(), u.getNome(), u.getEmail(), s);
         }
     }
 }

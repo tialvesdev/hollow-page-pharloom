@@ -1,92 +1,332 @@
-/* Entrar e criar conta */
+/* Entrar, criar conta e primeiro acesso: uma cena do jogo de um lado, o formulário do outro. */
 
 .acesso {
-  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
-  overflow: hidden;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr);
   background: var(--breu);
 }
-.acesso__fundo {
+
+/* A cena: imagem nítida, um zoom lento e brasas por cima. */
+.cena-area {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--breu);
+}
+.cena-area__img {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, rgba(12, 7, 6, 0.55), rgba(12, 7, 6, 0.92) 75%),
-    url('/img/forja.webp') center 40% / cover no-repeat;
-  filter: blur(2px);
-  /* Aumenta a partir de baixo para a barra de vida do jogo, no canto de cima, sair do quadro. */
-  transform: scale(1.35);
-  transform-origin: 55% 90%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: deriva 32s ease-in-out infinite alternate;
 }
-.acesso--criar .acesso__fundo {
-  background:
-    linear-gradient(180deg, rgba(12, 7, 6, 0.5), rgba(12, 7, 6, 0.92) 75%),
-    url('/img/musgo.webp') center / cover no-repeat;
+@keyframes deriva {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.1) translate(-1.5%, -1%);
+  }
 }
-.acesso .brasas {
+/* Escurece só a borda que encosta no formulário e o pé da cena. */
+.cena-area__veu {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 62%, var(--breu)),
+    linear-gradient(transparent 70%, rgba(12, 7, 6, 0.75));
+  pointer-events: none;
+}
+.cena-area .brasas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
+/* O letreiro de área, como quando você entra num lugar do jogo. */
+.cena-area__letreiro {
+  position: absolute;
+  left: 50%;
+  top: 11%;
+  translate: -46% 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: min(440px, 76%);
+  color: var(--osso);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+.cena-area__letreiro span {
+  font-family: var(--f-titulo);
+  font-weight: 600;
+  font-size: clamp(34px, 4.2vw, 58px);
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  animation: letreiro-texto 1s ease-out 0.5s forwards;
+}
+.cena-area__moldura {
+  width: 100%;
+  height: auto;
+  clip-path: inset(0 50% 0 50%);
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.8));
+  animation: letreiro-abre 1.3s cubic-bezier(0.6, 0, 0.2, 1) 0.2s forwards;
+}
+@keyframes letreiro-abre {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes letreiro-texto {
+  from {
+    opacity: 0;
+    letter-spacing: 0.2em;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* O lado do formulário: uma coluna estreita, alinhada à esquerda, com bastante ar. */
+.acesso__lado {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 28px clamp(24px, 5vw, 72px) 48px;
+  min-width: 0;
+}
 .acesso__topo {
-  position: relative;
-  padding-block: 16px 0;
-  width: 100%;
+  margin-left: -4px;
 }
-.acesso__palco {
-  position: relative;
+.acesso__form,
+.passos {
+  align-self: center;
   display: grid;
-  place-items: center;
-  padding-block: 24px 56px;
-  width: 100%;
-}
-.acesso__painel {
-  width: min(460px, 100%);
-}
-.acesso__form {
-  display: grid;
-  gap: 20px;
+  gap: 44px;
+  width: min(420px, 100%);
+  padding-block: 40px;
 }
 .acesso__cabeca {
   display: grid;
-  gap: 8px;
-  justify-items: start;
-}
-.acesso__rotulo {
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  font-weight: 700;
-  color: var(--ambar);
+  gap: 14px;
 }
 .acesso__cabeca h1 {
-  font-size: clamp(32px, 6vw, 44px);
-  letter-spacing: 0.04em;
-  line-height: 1.1;
+  font-size: clamp(36px, 4vw, 48px);
+  letter-spacing: 0.03em;
+  line-height: 1.08;
 }
-.acesso__cabeca .divisor {
-  width: min(280px, 100%);
+.acesso__lore {
+  font-family: var(--f-lore);
+  font-style: italic;
+  font-size: 23px;
+  line-height: 1.35;
+  color: var(--osso);
 }
-.acesso__cabeca p {
+.acesso__nota {
+  color: var(--nevoa);
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 38ch;
+}
+.acesso__campos {
+  display: grid;
+  gap: 30px;
+}
+.acesso__fim {
+  display: grid;
+  gap: 24px;
+}
+.acesso__fim .bt {
+  min-height: 52px;
+}
+.acesso__troca {
   color: var(--nevoa);
   font-size: 16px;
 }
-.acesso__troca {
-  text-align: center;
+.acesso__troca a {
+  color: var(--osso);
+  text-underline-offset: 4px;
+}
+
+/* Primeiro acesso */
+.passos {
+  gap: 36px;
+}
+.passos__conta {
+  margin-bottom: -16px;
   color: var(--nevoa);
   font-size: 15px;
 }
+.passos__acoes {
+  display: flex;
+  gap: 14px;
+}
+.passos__acoes .bt {
+  min-height: 50px;
+  flex: 1;
+  justify-content: center;
+}
+.passos__acoes .bt--sec {
+  flex: 0 0 auto;
+}
 
-@media (max-width: 520px) {
-  .acesso__painel.moldura {
-    padding: 30px 22px 26px;
+/* Spoiler: duas escolhas grandes. O rádio fica escondido; a caixa toda é clicável. */
+.escolha-dupla {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.escolha-dupla__op {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 20px 22px;
+  border: 1.5px solid var(--linha);
+  background: rgba(243, 238, 232, 0.03);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.escolha-dupla__op input,
+.trilha__ponto input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.escolha-dupla__op b {
+  font-family: var(--f-titulo);
+  font-size: 20px;
+  letter-spacing: 0.03em;
+}
+.escolha-dupla__op span {
+  color: var(--nevoa);
+  font-size: 16px;
+}
+.escolha-dupla__op:hover {
+  border-color: rgba(243, 238, 232, 0.45);
+}
+.escolha-dupla__op--marcada {
+  border-color: var(--osso);
+  background: rgba(200, 50, 58, 0.12);
+  box-shadow: inset 3px 0 0 var(--carmim);
+}
+.escolha-dupla__op:has(input:focus-visible),
+.trilha__ponto:has(input:focus-visible) {
+  outline: 2px solid var(--ambar);
+  outline-offset: 3px;
+}
+
+/* Progresso: uma trilha do começo ao fim do jogo. O que fica antes do ponto marcado acende. */
+.trilha {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.trilha::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+  background: rgba(243, 238, 232, 0.18);
+}
+.trilha__ponto {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 18px;
+  align-items: center;
+  min-height: 54px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.trilha__no {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(243, 238, 232, 0.5);
+  background: var(--breu);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+.trilha__ponto:hover .trilha__no {
+  border-color: var(--osso);
+}
+.trilha__ponto--passado .trilha__no {
+  border-color: var(--carmim);
+  background: var(--vinho);
+}
+.trilha__ponto--marcado .trilha__no {
+  border-color: var(--osso);
+  background: var(--carmim);
+  transform: scale(1.15);
+  box-shadow: 0 0 12px rgba(200, 50, 58, 0.8);
+}
+.trilha__texto {
+  display: grid;
+  gap: 2px;
+}
+.trilha__texto b {
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--nevoa);
+}
+.trilha__texto small {
+  font-size: 14px;
+  color: #9d8f89;
+}
+.trilha__ponto--marcado .trilha__texto b {
+  color: var(--osso);
+}
+
+@media (max-width: 900px) {
+  .acesso {
+    grid-template-columns: 1fr;
   }
-  .acesso__painel .moldura__canto {
-    width: 70px;
-    height: 57px;
+  .cena-area {
+    position: relative;
+    height: 36vh;
+    min-height: 240px;
+  }
+  .cena-area__veu {
+    background: linear-gradient(transparent 55%, var(--breu));
+  }
+  .cena-area__letreiro {
+    top: 58%;
+    translate: -50% -50%;
+    width: min(300px, 80%);
+  }
+  .acesso__lado {
+    padding-top: 18px;
+  }
+  .acesso__topo {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    z-index: 2;
+    padding-inline: 6px;
+    background: rgba(12, 7, 6, 0.7);
+  }
+  .acesso__form,
+  .passos {
+    padding-block: 8px 24px;
+    gap: 36px;
   }
 }
