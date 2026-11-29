@@ -110,9 +110,10 @@ export function ComoFunciona() {
                 <Ornamento id="agulha" className="pino-s" style={{ left: '30%', top: '62%' }} />
               </div>
               <div className="ficha-sala">
-                <h4>
-                  Sala do banco<small>Moss Grotto · 3 posts</small>
-                </h4>
+                <div>
+                  <h4>Sala do banco</h4>
+                  <small>Moss Grotto · 3 posts</small>
+                </div>
                 <div className="mini-post">
                   <span
                     className="mini-post__th"
