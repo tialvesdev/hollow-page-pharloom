@@ -6,7 +6,10 @@ import { ComoFunciona } from './ComoFunciona';
 import { FundoVivo, type Clima } from './FundoVivo';
 import { Final } from './Final';
 import { Hero } from './Hero';
+import { CAPAS } from './dados';
+import { FeitoPorFa } from './FeitoPorFa';
 import { Intuito } from './Intuito';
+import { Proximos } from './Proximos';
 import { Personalizacao } from './Personalizacao';
 import { Tipos } from './Tipos';
 import './inicio.css';
@@ -46,51 +49,22 @@ function Topo({ logado }: { logado: boolean }) {
   );
 }
 
-function FeitoPorFa() {
-  return (
-    <section className="bloco envelope" id="fa" aria-labelledby="t-fa">
-      <div className="cab">
-        <h2 id="t-fa">Feito por fã, para fã</h2>
-      </div>
-      <div className="fa__tres">
-        <div>
-          <b>De graça</b>
-          <p>Sem plano pago e sem nada trancado atrás de assinatura.</p>
-        </div>
-        <div>
-          <b>Sem anúncio</b>
-          <p>Nada entre você e o mapa.</p>
-        </div>
-        <div>
-          <b>Código aberto</b>
-          <p>Qualquer um pode ver como funciona e ajudar.</p>
-        </div>
-      </div>
-      <div className="fa__credito">
-        <span>
-          Feito por Tiago Alves.{' '}
-          <a href="https://github.com/tialvesdev/hollow-page-pharloom">O código está no GitHub</a>.
-        </span>
-        <span>Hollow Knight: Silksong é da Team Cherry. Mapas e imagens do jogo são deles.</span>
-      </div>
-    </section>
-  );
-}
-
-/** Clima do fundo em cada seção: primeiro as brasas, depois os sonhos, no fim o vazio. */
+/** Clima do fundo: os tracinhos de brasa no site todo e, da seção antes da chamada final
+ * em diante, os apanhadores de sonhos. */
 const CLIMAS: [string, Clima][] = [
-  ['topo-da-pagina', 'nenhum'],
+  ['topo-da-pagina', 'brasas'],
   ['como-funciona', 'brasas'],
   ['intuito', 'brasas'],
-  ['posts', 'sonhos'],
-  ['perso', 'sonhos'],
-  ['fa', 'vazio'],
-  ['final', 'vazio'],
+  ['posts', 'brasas'],
+  ['perso', 'brasas'],
+  ['fa', 'brasas'],
+  ['proximos', 'sonhos'],
+  ['final', 'sonhos'],
 ];
 
 /** Qual seção está passando pelo meio da tela. */
 function useClima() {
-  const [clima, setClima] = useState<Clima>('nenhum');
+  const [clima, setClima] = useState<Clima>('brasas');
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
     const obs = new IntersectionObserver(
@@ -116,6 +90,10 @@ export function Inicio() {
   const { data: conta } = useSessaoQuery();
   const logado = Boolean(conta);
   const clima = useClima();
+  // O vessel montado na personalização é o mesmo que anda pelas salas do mapa.
+  const [mascara, setMascara] = useState(0);
+  const [capa, setCapa] = useState(0);
+  const visual = { mascara, capa: CAPAS[capa].cor };
 
   return (
     <div className="inicio">
@@ -123,11 +101,12 @@ export function Inicio() {
       <Topo logado={logado} />
       <main>
         <Hero logado={logado} />
-        <ComoFunciona />
+        <ComoFunciona visual={visual} />
         <Intuito />
         <Tipos />
-        <Personalizacao />
+        <Personalizacao mascara={mascara} capa={capa} setMascara={setMascara} setCapa={setCapa} />
         <FeitoPorFa />
+        <Proximos />
         <Final logado={logado} />
       </main>
       <footer className="rodape-inicio envelope">

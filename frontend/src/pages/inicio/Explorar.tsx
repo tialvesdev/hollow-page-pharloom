@@ -1,72 +1,48 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Ornamento } from '../../components/Ornamento';
+import { Peregrino } from '../../components/Vessel';
 import { foto, movimentoReduzido } from './dados';
 
 /**
- * O mapa micro: dentro de uma sala, a pessoa anda pelo cenário e para em cada agulha.
- * Sozinho, o exemplo percorre as agulhas e troca de sala; ao clicar, a pessoa assume.
+ * O mapa micro: a sala do jogo, com o vessel da pessoa andando pelo chão.
+ * As agulhas ficam em lugares do cenário; ao clicar numa, o vessel anda até ela e o
+ * feed daquele ponto abre no canto. Sozinho, o exemplo visita as agulhas e troca de sala.
  */
 
-type Post =
-  | { tipo: 'arte'; quem: string; img: string; texto: string }
-  | { tipo: 'audio' | 'texto' | 'video'; quem: string; texto: string; img?: string };
+type Post = {
+  tipo: 'arte' | 'audio' | 'texto' | 'video';
+  quem: string;
+  texto: string;
+  img?: string;
+};
 
-type Pino = { x: number; y: number; nome: string; total: number; posts: Post[] };
+type Ponto = { x: number; y: number };
 
-type Sala = { nome: string; regiao: string; img: string; proporcao: number; pinos: Pino[] };
+type Pino = Ponto & { nome: string; total: number; chao: Ponto; posts: Post[] };
+
+type Sala = {
+  nome: string;
+  regiao: string;
+  img: string;
+  proporcao: number;
+  inicio: Ponto;
+  pinos: Pino[];
+};
+
+export type Visual = { mascara: number; capa: string };
 
 const SALAS: Sala[] = [
-  {
-    nome: 'Clareira da gaiola',
-    regiao: 'Moss Grotto',
-    img: '/img/sala-musgo.webp',
-    proporcao: 1600 / 720,
-    pinos: [
-      {
-        x: 15,
-        y: 55,
-        nome: 'Cogumelo grande',
-        total: 3,
-        posts: [
-          { tipo: 'arte', quem: 'lira', img: foto('r', 6), texto: 'deixou uma fanart' },
-          { tipo: 'audio', quem: 'maru', texto: 'postou um cover da música da gruta' },
-        ],
-      },
-      {
-        x: 33,
-        y: 65,
-        nome: 'Cogumelo pequeno',
-        total: 2,
-        posts: [
-          { tipo: 'texto', quem: 'vel', texto: 'pule daqui para alcançar a saliência de cima.' },
-          { tipo: 'arte', quem: 'agulhinha', img: foto('p', 3), texto: 'deixou uma fanart' },
-        ],
-      },
-      {
-        x: 68,
-        y: 37,
-        nome: 'A gaiola',
-        total: 5,
-        posts: [
-          { tipo: 'arte', quem: 'tecelã', img: foto('r', 3), texto: 'deixou uma fanart' },
-          {
-            tipo: 'texto',
-            quem: 'bruma',
-            texto: 'a gaiola parece feita da mesma seda das tecelãs.',
-          },
-        ],
-      },
-    ],
-  },
   {
     nome: 'A forja',
     regiao: 'Deep Docks',
     img: '/img/sala-forja.webp',
     proporcao: 984 / 422,
+    inicio: { x: 18, y: 63 },
     pinos: [
       {
         x: 34,
-        y: 58,
+        y: 54,
+        chao: { x: 30, y: 63 },
         nome: 'Argola da ponte',
         total: 2,
         posts: [
@@ -81,6 +57,7 @@ const SALAS: Sala[] = [
       {
         x: 72,
         y: 46,
+        chao: { x: 63, y: 63 },
         nome: 'Perto da forjadora',
         total: 4,
         posts: [
@@ -91,6 +68,7 @@ const SALAS: Sala[] = [
       {
         x: 86,
         y: 40,
+        chao: { x: 84, y: 63 },
         nome: 'As mariposas',
         total: 1,
         posts: [{ tipo: 'arte', quem: 'carretel', img: foto('p', 9), texto: 'deixou uma fanart' }],
@@ -98,61 +76,96 @@ const SALAS: Sala[] = [
     ],
   },
   {
-    nome: 'Chegada ao cais',
+    nome: 'Correntes do cais',
     regiao: 'Deep Docks',
-    img: '/img/sala-docas.webp',
-    proporcao: 1600 / 900,
+    img: '/img/sala-cais.webp',
+    proporcao: 1280 / 680,
+    inicio: { x: 32, y: 87 },
     pinos: [
       {
-        x: 33,
-        y: 60,
-        nome: 'O lampião',
+        x: 40,
+        y: 40,
+        chao: { x: 42, y: 87 },
+        nome: 'Elo solto',
         total: 3,
         posts: [
           { tipo: 'arte', quem: 'lira', img: foto('p', 5), texto: 'deixou uma fanart' },
-          {
-            tipo: 'texto',
-            quem: 'vel',
-            texto: 'o lampião acende se você ficar parada embaixo dele.',
-          },
+          { tipo: 'texto', quem: 'vel', texto: 'as correntes balançam no ritmo da música.' },
         ],
       },
       {
-        x: 67,
-        y: 82,
+        x: 66,
+        y: 28,
+        chao: { x: 60, y: 87 },
         nome: 'O poste',
         total: 1,
         posts: [{ tipo: 'audio', quem: 'maru', texto: 'postou um cover da música do cais' }],
       },
       {
         x: 88,
-        y: 77,
-        nome: 'As correntes',
+        y: 46,
+        chao: { x: 84, y: 87 },
+        nome: 'Correntes da direita',
         total: 2,
         posts: [
           { tipo: 'arte', quem: 'casca', img: foto('r', 10), texto: 'deixou uma fanart' },
-          { tipo: 'texto', quem: 'bruma', texto: 'as correntes balançam no ritmo da música.' },
+          { tipo: 'texto', quem: 'bruma', texto: 'dá pra subir pelas correntes até o teto.' },
+        ],
+      },
+    ],
+  },
+  {
+    nome: 'Clareira da gaiola',
+    regiao: 'Moss Grotto',
+    img: '/img/sala-musgo.webp',
+    proporcao: 1600 / 720,
+    inicio: { x: 6, y: 76 },
+    pinos: [
+      {
+        x: 15,
+        y: 54,
+        chao: { x: 21, y: 76 },
+        nome: 'Cogumelo grande',
+        total: 3,
+        posts: [
+          { tipo: 'arte', quem: 'lira', img: foto('r', 6), texto: 'deixou uma fanart' },
+          { tipo: 'audio', quem: 'maru', texto: 'postou um cover da música da gruta' },
+        ],
+      },
+      {
+        x: 33,
+        y: 64,
+        chao: { x: 37, y: 75 },
+        nome: 'Cogumelo pequeno',
+        total: 2,
+        posts: [
+          { tipo: 'texto', quem: 'vel', texto: 'pule daqui para alcançar a saliência de cima.' },
+          { tipo: 'arte', quem: 'agulhinha', img: foto('p', 3), texto: 'deixou uma fanart' },
+        ],
+      },
+      {
+        x: 68,
+        y: 36,
+        chao: { x: 58, y: 74 },
+        nome: 'A gaiola',
+        total: 5,
+        posts: [
+          { tipo: 'arte', quem: 'tecelã', img: foto('r', 3), texto: 'deixou uma fanart' },
+          {
+            tipo: 'texto',
+            quem: 'bruma',
+            texto: 'a gaiola parece feita da mesma seda das tecelãs.',
+          },
         ],
       },
     ],
   },
 ];
 
-const ICONE = { audio: '♪', texto: '❝', video: '▶' } as const;
-const PAUSA_PINO = 2600;
-
-/** Linha suave que passa pelas agulhas na ordem, no espaço 0 a 100 da cena. */
-function caminho(pinos: Pino[]) {
-  const p = pinos.map((q) => [q.x, q.y] as const);
-  let d = `M ${p[0][0]} ${p[0][1]}`;
-  for (let i = 1; i < p.length; i++) {
-    const [x0, y0] = p[i - 1];
-    const [x1, y1] = p[i];
-    const meio = (x0 + x1) / 2;
-    d += ` C ${meio} ${y0 + 12}, ${meio} ${y1 + 12}, ${x1} ${y1}`;
-  }
-  return d;
-}
+const ICONE = { audio: '♪', texto: '❝', video: '▶', arte: '' } as const;
+const PAUSA_NO_PINO = 2800;
+/** Milissegundos para andar 1% da largura da sala. */
+const PASSO = 38;
 
 function Ficha({ sala, pino }: { sala: Sala; pino: Pino }) {
   const resto = pino.total - pino.posts.length;
@@ -166,11 +179,11 @@ function Ficha({ sala, pino }: { sala: Sala; pino: Pino }) {
       </div>
       {pino.posts.map((p, i) => (
         <div key={i} className="mini-post">
-          {p.tipo === 'arte' || p.img ? (
+          {p.img ? (
             <span className="mini-post__th" style={{ backgroundImage: `url(${p.img})` }} />
           ) : (
             <span className="mini-post__th mini-post__th--ic" aria-hidden="true">
-              {ICONE[p.tipo as keyof typeof ICONE]}
+              {ICONE[p.tipo]}
             </span>
           )}
           <span>
@@ -185,47 +198,78 @@ function Ficha({ sala, pino }: { sala: Sala; pino: Pino }) {
   );
 }
 
-export function Explorar() {
+export function Explorar({ visual }: { visual: Visual }) {
   const [salaI, setSalaI] = useState(0);
-  const [pinoI, setPinoI] = useState(0);
+  const sala = SALAS[salaI];
+  const [alvo, setAlvo] = useState(-1);
+  const [aberto, setAberto] = useState(-1);
+  const [pos, setPos] = useState<Ponto>(SALAS[0].inicio);
+  const [andando, setAndando] = useState(0);
+  const [olhaEsquerda, setOlhaEsquerda] = useState(false);
   const [sozinho, setSozinho] = useState(true);
   const [naTela, setNaTela] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const sala = SALAS[salaI];
-  const pino = sala.pinos[pinoI];
+  const chegada = useRef(0);
+  const posRef = useRef(pos);
 
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
-    const obs = new IntersectionObserver(([e]) => setNaTela(e.isIntersecting), { threshold: 0.4 });
+    const obs = new IntersectionObserver(([e]) => setNaTela(e.isIntersecting), {
+      threshold: 0.35,
+    });
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
-  // Percorre as agulhas da sala e, no fim, passa para a próxima sala.
-  useEffect(() => {
-    if (!sozinho || !naTela || movimentoReduzido()) return;
-    const id = window.setTimeout(() => {
-      if (pinoI < sala.pinos.length - 1) setPinoI(pinoI + 1);
-      else {
-        setSalaI((salaI + 1) % SALAS.length);
-        setPinoI(0);
-      }
-    }, PAUSA_PINO);
-    return () => clearTimeout(id);
-  }, [sozinho, naTela, pinoI, salaI, sala.pinos.length]);
+  useEffect(() => () => clearTimeout(chegada.current), []);
 
-  const trocarSala = (i: number) => {
-    setSozinho(false);
+  /** Anda até a agulha i e, ao chegar, abre o feed dela. */
+  const irPara = useCallback(
+    (i: number) => {
+      const destino = SALAS[salaI].pinos[i].chao;
+      const de = posRef.current;
+      const ms = movimentoReduzido() ? 0 : Math.max(350, Math.abs(destino.x - de.x) * PASSO);
+      clearTimeout(chegada.current);
+      setAlvo(i);
+      setAberto(-1);
+      if (destino.x !== de.x) setOlhaEsquerda(destino.x < de.x);
+      setAndando(ms);
+      posRef.current = destino;
+      setPos(destino);
+      chegada.current = window.setTimeout(() => {
+        setAndando(0);
+        setAberto(i);
+      }, ms);
+    },
+    [salaI],
+  );
+
+  const entrarNaSala = useCallback((i: number, pelaPessoa: boolean) => {
+    clearTimeout(chegada.current);
+    if (pelaPessoa) setSozinho(false);
     setSalaI(i);
-    setPinoI(0);
-  };
-  const escolherPino = (i: number) => {
-    setSozinho(false);
-    setPinoI(i);
-  };
+    setAlvo(-1);
+    setAberto(-1);
+    setAndando(0);
+    setOlhaEsquerda(false);
+    posRef.current = SALAS[i].inicio;
+    setPos(SALAS[i].inicio);
+  }, []);
 
-  const progresso = sala.pinos.length > 1 ? pinoI / (sala.pinos.length - 1) : 1;
+  // Sozinho: entra, visita as agulhas em ordem e passa para a próxima sala.
+  useEffect(() => {
+    if (!sozinho || !naTela || movimentoReduzido() || andando) return;
+    const ultimo = sala.pinos.length - 1;
+    const espera = alvo === -1 ? 700 : PAUSA_NO_PINO;
+    const id = window.setTimeout(() => {
+      if (alvo < ultimo) irPara(alvo + 1);
+      else entrarNaSala((salaI + 1) % SALAS.length, false);
+    }, espera);
+    return () => clearTimeout(id);
+  }, [sozinho, naTela, andando, alvo, salaI, sala.pinos.length, irPara, entrarNaSala]);
+
+  const pinoAberto = aberto >= 0 ? sala.pinos[aberto] : null;
 
   return (
     <div className="explorar" ref={ref}>
@@ -236,7 +280,7 @@ export function Explorar() {
             type="button"
             className="explorar__sala"
             aria-pressed={i === salaI}
-            onClick={() => trocarSala(i)}
+            onClick={() => entrarNaSala(i, true)}
           >
             <span className="explorar__miniatura" style={{ backgroundImage: `url(${s.img})` }} />
             <span>
@@ -254,45 +298,53 @@ export function Explorar() {
           style={{ '--proporcao': sala.proporcao } as CSSProperties}
         >
           <img src={sala.img} alt={`${sala.nome}, em ${sala.regiao}`} loading="lazy" />
-          <svg
-            className="explorar__fio"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d={caminho(sala.pinos)}
-              pathLength={1}
-              style={{ strokeDashoffset: 1 - progresso }}
-            />
-          </svg>
           {sala.pinos.map((p, i) => (
             <button
               key={p.nome}
               type="button"
-              className={`pino-cena${i === pinoI ? ' pino-cena--ativo' : ''}${i < pinoI ? ' pino-cena--visto' : ''}`}
+              className={`pino-cena${i === aberto ? ' pino-cena--ativo' : ''}${i === alvo && i !== aberto ? ' pino-cena--alvo' : ''}`}
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              aria-pressed={i === pinoI}
+              aria-pressed={i === aberto}
               aria-label={`${p.nome}, ${p.total} ${p.total === 1 ? 'post' : 'posts'}`}
-              onClick={() => escolherPino(i)}
+              onClick={() => {
+                setSozinho(false);
+                irPara(i);
+              }}
             >
               <b>{p.total}</b>
               <Ornamento id="agulha" />
             </button>
           ))}
+          <div
+            className={`peregrino${andando ? ' peregrino--andando' : ''}${olhaEsquerda ? ' peregrino--esquerda' : ''}`}
+            style={{ left: `${pos.x}%`, top: `${pos.y}%`, transitionDuration: `${andando}ms` }}
+          >
+            <Peregrino mascara={visual.mascara} capa={visual.capa} />
+          </div>
         </div>
-        <div
-          key={`${salaI}-${pinoI}`}
-          className={`ficha-sala ficha-sala--cena${pino.x < 50 ? '' : ' ficha-sala--esquerda'}`}
-          aria-live="polite"
-        >
-          <Ficha sala={sala} pino={pino} />
-        </div>
+        {!pinoAberto && (
+          <p className="explorar__dica explorar__dica--cena">
+            Clique numa agulha para o seu vessel ir até ela.
+          </p>
+        )}
+        {pinoAberto && (
+          <div
+            key={`${salaI}-${aberto}`}
+            className={`ficha-sala ficha-sala--cena${pinoAberto.x < 50 ? '' : ' ficha-sala--esquerda'}`}
+            aria-live="polite"
+          >
+            <Ficha sala={sala} pino={pinoAberto} />
+          </div>
+        )}
       </div>
       <div className="explorar__ficha-celular" aria-live="polite">
-        <div key={`${salaI}-${pinoI}`} className="ficha-sala ficha-sala--solta">
-          <Ficha sala={sala} pino={pino} />
-        </div>
+        {pinoAberto ? (
+          <div key={`${salaI}-${aberto}`} className="ficha-sala ficha-sala--solta">
+            <Ficha sala={sala} pino={pinoAberto} />
+          </div>
+        ) : (
+          <p className="explorar__dica">Toque numa agulha para o seu vessel ir até ela.</p>
+        )}
       </div>
     </div>
   );

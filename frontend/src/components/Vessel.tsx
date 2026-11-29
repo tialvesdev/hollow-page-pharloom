@@ -41,3 +41,26 @@ export function Vessel({ mascara = 0, capa = '#7a2a2a' }: { mascara?: number; ca
     </svg>
   );
 }
+
+/**
+ * O mesmo vessel de corpo inteiro, para andar pelas salas do mapa.
+ * As pernas têm as classes peregrino__perna, que a página anima enquanto ele anda.
+ */
+export function Peregrino({ mascara = 0, capa = '#7a2a2a' }: { mascara?: number; capa?: string }) {
+  return (
+    <svg viewBox="0 0 48 64" aria-hidden="true" focusable="false" overflow="visible">
+      <g stroke="#0C0706" strokeWidth="3" strokeLinecap="round">
+        <path className="peregrino__perna" d="M21 50 L 20 62" />
+        <path className="peregrino__perna peregrino__perna--b" d="M27 50 L 28 62" />
+      </g>
+      {CHIFRES[mascara % CHIFRES.length]}
+      <path
+        d="M11 53 C 12 41, 16 31, 24 31 C 32 31, 36 41, 37 53 C 32 50, 28 55, 24 51 C 20 55, 16 50, 11 53Z"
+        fill={capa}
+      />
+      <path d="M24 9 C 35 17, 34 33, 24 33 C 14 33, 13 17, 24 9Z" fill="#F3EEE8" />
+      <ellipse cx="20.3" cy="23" rx="2.4" ry="3.6" fill="#0C0706" />
+      <ellipse cx="27.7" cy="23" rx="2.4" ry="3.6" fill="#0C0706" />
+    </svg>
+  );
+}

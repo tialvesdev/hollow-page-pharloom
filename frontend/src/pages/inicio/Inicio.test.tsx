@@ -72,14 +72,23 @@ describe('Inicio', () => {
     await usuario.click(screen.getByRole('button', { name: /A forja/ }));
     expect(screen.getByRole('img', { name: 'A forja, em Deep Docks' })).toBeInTheDocument();
 
+    // O vessel anda até a agulha e só então o feed dela abre.
     await usuario.click(screen.getByRole('button', { name: 'Perto da forjadora, 4 posts' }));
+    const titulos = await screen.findAllByRole('heading', { name: 'Perto da forjadora' });
+    expect(titulos.length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Perto da forjadora, 4 posts' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    expect(screen.getAllByRole('heading', { name: 'Perto da forjadora' }).length).toBeGreaterThan(
-      0,
-    );
     expect(screen.getAllByText('e mais 2 neste ponto').length).toBeGreaterThan(0);
+  });
+
+  it('mostra os próximos passos, com o chat', () => {
+    vi.stubGlobal('fetch', sessao(null));
+    montar();
+
+    expect(screen.getByRole('heading', { name: 'Próximos passos' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Personagem do seu jeito' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Chat' })).toBeInTheDocument();
   });
 });

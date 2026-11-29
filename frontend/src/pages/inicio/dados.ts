@@ -53,3 +53,12 @@ export function movimentoReduzido() {
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   );
 }
+
+/** Cores de capa do vessel. */
+export const CAPAS = [
+  { nome: 'Ferrugem', cor: '#b8612e' },
+  { nome: 'Carmim', cor: '#9c2a30' },
+  { nome: 'Musgo', cor: '#376742' },
+  { nome: 'Névoa', cor: '#4a5a6a' },
+  { nome: 'Osso', cor: '#cfc4b8' },
+];

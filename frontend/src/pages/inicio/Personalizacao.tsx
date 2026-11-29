@@ -2,18 +2,12 @@ import { useState, type ReactNode } from 'react';
 import { Insignia, type IdInsignia } from '../../components/Insignia';
 import { Ornamento } from '../../components/Ornamento';
 import { Vessel } from '../../components/Vessel';
+import { CAPAS } from './dados';
 import { useAoVer } from './useAoVer';
 
 /** Máscaras desenhadas em Vessel.tsx. */
 const QUANTAS_MASCARAS = 3;
 
-const CAPAS = [
-  { nome: 'Ferrugem', cor: '#b8612e' },
-  { nome: 'Carmim', cor: '#9c2a30' },
-  { nome: 'Musgo', cor: '#376742' },
-  { nome: 'Névoa', cor: '#4a5a6a' },
-  { nome: 'Osso', cor: '#cfc4b8' },
-];
 const TITULOS = ['Primeira agulha', 'Cartógrafa de Bone Bottom', 'Ouvinte da Marrow'];
 const INSIGNIAS: { id: IdInsignia; nome: string }[] = [
   { id: 'musgo', nome: 'Broto' },
@@ -47,9 +41,18 @@ function Opcao({
   );
 }
 
-export function Personalizacao() {
-  const [mascara, setMascara] = useState(0);
-  const [capa, setCapa] = useState(0);
+/** A máscara e a capa ficam na página, porque o mesmo vessel anda pelo mapa lá em cima. */
+export function Personalizacao({
+  mascara,
+  capa,
+  setMascara,
+  setCapa,
+}: {
+  mascara: number;
+  capa: number;
+  setMascara: (i: number) => void;
+  setCapa: (i: number) => void;
+}) {
   const [titulo, setTitulo] = useState(0);
   const [insignia, setInsignia] = useState(0);
   const [refConq, conqVista] = useAoVer<HTMLDivElement>(0.5);

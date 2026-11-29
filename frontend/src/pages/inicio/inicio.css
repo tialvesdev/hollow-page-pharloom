@@ -2,11 +2,13 @@
 
 .inicio {
   --fundo: #070404;
-  background: var(--fundo);
+  background:
+    radial-gradient(60% 50svh at 50% 50svh, #1c0e0d, transparent 75%) no-repeat,
+    var(--fundo);
   overflow-x: clip;
 }
 
-/* Fundo animado fixo atrás das seções; o hero tem fundo próprio e o cobre. */
+/* Fundo animado fixo atrás de tudo; as seções são transparentes para ele aparecer. */
 .fundo-vivo {
   position: fixed;
   inset: 0;
@@ -153,7 +155,6 @@
   display: grid;
   place-items: center;
   text-align: center;
-  background: radial-gradient(60% 60% at 50% 50%, #1c0e0d, var(--fundo) 75%);
 }
 .hero__cena {
   position: absolute;
@@ -402,72 +403,6 @@
   width: 100%;
   height: auto;
 }
-.pino-r {
-  position: absolute;
-  display: grid;
-  justify-items: center;
-  transform: translate(-50%, -100%);
-  opacity: 0;
-}
-.etapa.vivo .pino-r {
-  animation: cai 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
-}
-@keyframes cai {
-  from {
-    transform: translate(-50%, -260%);
-    opacity: 0;
-  }
-  to {
-    transform: translate(-50%, -100%);
-    opacity: 1;
-  }
-}
-.pino-r svg {
-  width: 14px;
-  height: 24px;
-  color: var(--osso);
-  filter: drop-shadow(0 0 5px rgba(200, 50, 58, 0.9));
-}
-.pino-r b {
-  font-size: 12px;
-  line-height: 1;
-  padding: 3px 6px;
-  margin-bottom: 3px;
-  background: var(--carmim);
-  font-variant-numeric: tabular-nums;
-}
-/* Entrar: o mapa de salas chega perto, como quando a região abre */
-.etapa__tela--salas {
-  aspect-ratio: 16 / 10;
-}
-.etapa__tela--salas img {
-  height: 100%;
-  object-fit: cover;
-  object-position: 30% 55%;
-  transform: scale(1.18);
-  transform-origin: 27.5% 62%;
-  opacity: 0;
-  transition:
-    transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.6s ease;
-}
-.etapa.vivo .etapa__tela--salas img {
-  transform: none;
-  opacity: 1;
-}
-.pino-s {
-  position: absolute;
-  width: 20px;
-  height: 34px;
-  color: var(--osso);
-  transform: translate(-50%, -100%) scale(0);
-  transform-origin: 50% 100%;
-  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 0.9s;
-  filter: drop-shadow(0 0 8px rgb(200, 50, 58));
-}
-.etapa.vivo .pino-s {
-  transform: translate(-50%, -100%) scale(1);
-}
 .ficha-sala {
   width: min(320px, 58%);
   background: rgba(12, 7, 6, 0.97);
@@ -522,6 +457,44 @@
   background: var(--ferro);
   color: var(--carmim-claro);
   font-size: 18px;
+}
+
+/* Viaje: no mapa macro não há contagem, só o destino da viagem rápida */
+.destino {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.destino i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--osso);
+  animation: chama 1.8s ease-out infinite;
+}
+@keyframes chama {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(243, 238, 232, 0.6),
+      0 0 12px rgba(200, 50, 58, 0.9);
+  }
+  100% {
+    box-shadow:
+      0 0 0 18px rgba(243, 238, 232, 0),
+      0 0 12px rgba(200, 50, 58, 0.9);
+  }
+}
+.destino b {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  background: rgba(12, 7, 6, 0.9);
+  border: 1px solid var(--linha);
+  white-space: nowrap;
 }
 
 /* Ande e pare: a etapa larga põe o cenário embaixo do texto */
@@ -610,24 +583,6 @@
   width: 100%;
   height: 100%;
 }
-.explorar__fio {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.explorar__fio path {
-  fill: none;
-  stroke: var(--carmim);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.9));
-  transition: stroke-dashoffset 1.1s cubic-bezier(0.5, 0, 0.2, 1);
-}
 .pino-cena {
   position: absolute;
   display: grid;
@@ -657,7 +612,15 @@
   font-variant-numeric: tabular-nums;
   transition: background 0.3s;
 }
-.pino-cena--visto b,
+.pino-cena--alvo b {
+  border-color: var(--osso);
+  animation: pisca 0.7s ease-in-out infinite alternate;
+}
+@keyframes pisca {
+  to {
+    background: var(--vinho);
+  }
+}
 .pino-cena--ativo b {
   background: var(--carmim);
   border-color: var(--carmim);
@@ -668,6 +631,67 @@
 .pino-cena:hover b {
   border-color: var(--osso);
 }
+/* O vessel da pessoa andando pelo chão da sala. (x, y) é onde ficam os pés. */
+.peregrino {
+  position: absolute;
+  z-index: 1;
+  height: 15%;
+  aspect-ratio: 48 / 64;
+  transform: translate(-50%, -100%);
+  transition-property: left, top;
+  transition-timing-function: linear;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.6));
+}
+.peregrino svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.peregrino--esquerda svg {
+  transform: scaleX(-1);
+}
+.peregrino--andando svg {
+  animation: passo-corpo 0.32s ease-in-out infinite alternate;
+}
+.peregrino__perna {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.peregrino--andando .peregrino__perna {
+  animation: perna 0.32s ease-in-out infinite alternate;
+}
+.peregrino--andando .peregrino__perna--b {
+  animation-direction: alternate-reverse;
+}
+@keyframes passo-corpo {
+  to {
+    translate: 0 -4%;
+  }
+}
+@keyframes perna {
+  from {
+    rotate: -22deg;
+  }
+  to {
+    rotate: 22deg;
+  }
+}
+.explorar__dica {
+  color: var(--nevoa);
+  font-size: 15px;
+}
+.explorar__dica--cena {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 2;
+  margin: 0;
+  padding: 6px 10px;
+  background: rgba(12, 7, 6, 0.85);
+  border: 1px solid var(--linha);
+}
+
 /* A ficha fica num canto da cena, do lado oposto ao da agulha, para não cobrir o caminho. */
 .ficha-sala--cena {
   position: absolute;
@@ -1226,165 +1250,275 @@
   width: 60%;
 }
 
-/* 6. Feito por fã */
-.fa__tres {
+/* 6. Feito por fã: os valores ao lado de um rosário em 3D */
+.fa {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 4vw, 48px);
-  padding-block: 32px;
-  border-block: 1px solid var(--linha);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
 }
-.fa__tres b {
+.fa .cab {
+  margin-bottom: 24px;
+}
+.fa__valores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.fa__valores li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.fa__agulha {
+  width: 14px;
+  height: 24px;
+  margin-top: 4px;
+  color: var(--osso);
+  filter: drop-shadow(0 0 5px rgba(200, 50, 58, 0.8));
+}
+.fa__valores b {
   display: block;
-  margin-bottom: 4px;
   font-family: var(--f-titulo);
-  font-size: clamp(24px, 2.8vw, 30px);
+  font-size: clamp(22px, 2.4vw, 26px);
   letter-spacing: 0.04em;
 }
-.fa__tres p {
+.fa__valores p {
   color: var(--nevoa);
+}
+.fa__codigo {
+  margin-top: 28px;
+  text-decoration: none;
 }
 .fa__credito {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 32px;
   justify-content: space-between;
-  margin-top: 22px;
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--linha);
   font-size: 15px;
   color: var(--nevoa);
 }
-
-/* 7. Final: posts se juntam e o reino se revela a partir da Hornet */
-.final {
-  position: relative;
-  margin-top: clamp(90px, 12vw, 150px);
-  overflow: hidden;
-  /* Largura do mosaico e onde a Hornet fica na tela */
-  --mw: max(120%, 1490px);
-  --hornet: 70%;
-}
-.final__palco {
-  position: relative;
-}
-.mosaico {
-  position: relative;
-  width: var(--mw);
-  margin-left: calc(var(--hornet) - var(--mw) * 0.6);
-  aspect-ratio: 1920 / 620;
+.rosario {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  gap: 5px;
-  transition: gap 0.6s ease;
+  justify-items: center;
+  gap: 10px;
 }
-.final.revela .mosaico {
-  gap: 0;
+.rosario__palco {
+  position: relative;
+  width: min(380px, 80vw);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(closest-side, rgba(200, 50, 58, 0.14), transparent);
+  cursor: grab;
+  touch-action: pan-y;
 }
-/* Com o mosaico fechado, a arte inteira cobre as peças para não sobrar emenda entre elas. */
-.mosaico::after {
+.rosario__palco:active {
+  cursor: grabbing;
+}
+.rosario__palco:focus-visible {
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+.rosario__volta {
+  position: absolute;
+  inset: 0;
+  perspective: 700px;
+}
+.rosario__fio {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 76%;
+  aspect-ratio: 1 / 0.47;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid rgba(243, 238, 232, 0.35);
+  border-radius: 50%;
+  z-index: 50;
+}
+.rosario__conta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #eadfce 35%, #a8927c 75%, #5a4638);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+.rosario__conta--grande {
+  width: 11%;
+  background: radial-gradient(circle at 35% 30%, #ff9aa0, var(--carmim) 45%, #5a1418);
+}
+.rosario__sombra {
+  width: 46%;
+  height: 14px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  filter: blur(8px);
+}
+.rosario__dica {
+  font-size: 14px;
+  color: var(--nevoa);
+}
+
+/* 7. Próximos passos: o que vem depois, num fio */
+.rumo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.rumo::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: url(/img/keyart.webp) center / 100% 100%;
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  left: 22px;
+  right: 22px;
+  top: 21px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--carmim) 0 18%, rgba(243, 238, 232, 0.25) 18%);
 }
-.final.vivo .mosaico::after {
-  opacity: 1;
-}
-.peca {
+.rumo__passo {
   position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding-top: 56px;
   opacity: 0;
-  transform: var(--de);
-  transition:
-    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.5s ease;
-  transition-delay: var(--dl);
 }
-.final.junto .peca {
-  opacity: 1;
-  transform: none;
+.rumo.vivo .rumo__passo {
+  animation: aparece 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
-.peca i {
+.rumo__no {
   position: absolute;
-  inset: 0;
+  left: 12px;
+  top: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--osso);
+  background: var(--fundo);
 }
-.peca__post {
-  background: center / cover;
-  outline: 1px solid rgba(243, 238, 232, 0.16);
-  outline-offset: -1px;
+.rumo__no--feito {
+  background: var(--carmim);
+  box-shadow: 0 0 10px rgba(200, 50, 58, 0.8);
 }
-.peca__reino {
-  background: url(/img/keyart.webp) 0 0 / 1200% 400% no-repeat;
-  opacity: 0;
-  transition: opacity 0.45s ease;
-  transition-delay: var(--dv);
+.rumo__quando {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ambar);
 }
-.final.revela .peca__reino {
-  opacity: 1;
+.rumo__passo h3 {
+  font-size: clamp(22px, 2.4vw, 26px);
+  letter-spacing: 0.04em;
 }
-.final__veu {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.8s ease;
-  background: linear-gradient(
-    90deg,
-    rgba(7, 4, 4, 0.94),
-    rgba(7, 4, 4, 0.8) 32%,
-    rgba(7, 4, 4, 0.2) 52%,
-    transparent 60%
-  );
+.rumo__passo p {
+  color: var(--nevoa);
 }
-.final.vivo .final__veu {
-  opacity: 1;
-}
-.final__sobre {
-  position: absolute;
-  inset: 0;
+.pecas {
   display: flex;
-  align-items: center;
-  max-width: var(--largura);
-  margin-inline: auto;
-  padding-inline: max(16px, env(safe-area-inset-left, 0px));
-  pointer-events: none;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pecas__vessel {
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--linha);
+  background: var(--fuligem);
+}
+.pecas__vessel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.chat {
+  margin-top: 8px;
+  border: 1px solid var(--linha);
+  background: rgba(23, 16, 16, 0.92);
+}
+.chat__abas {
+  display: flex;
+  border-bottom: 1px solid var(--linha);
+}
+.chat__aba {
+  flex: 1;
+  padding: 6px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--nevoa);
+}
+.chat__aba--ativa {
+  color: var(--osso);
+  box-shadow: inset 0 -2px 0 var(--carmim);
+}
+.chat__msgs {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+}
+.chat__msg {
+  justify-self: start;
+  max-width: 88%;
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--nevoa);
+  background: var(--ferro);
+}
+.chat__msg b {
+  color: var(--osso);
+}
+.chat__msg--minha {
+  justify-self: end;
+  color: var(--breu);
+  background: var(--osso);
+}
+
+/* 8. Chamada final: sem fundo, os apanhadores de sonhos passam por trás */
+.final {
+  min-height: 86svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(80px, 12vw, 140px) 16px;
+  text-align: center;
 }
 .final__texto {
   display: grid;
-  justify-items: start;
-  gap: 8px;
-  width: min(500px, 46%);
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
-  text-shadow: 0 2px 16px #000;
-}
-.final.vivo .final__texto {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
+  justify-items: center;
+  gap: 10px;
+  max-width: 760px;
+  text-shadow: 0 2px 18px #000;
 }
 .final__moldura {
-  width: min(360px, 100%);
+  width: min(420px, 80vw);
   height: auto;
   color: var(--osso);
 }
 .final h2 {
-  font-size: clamp(28px, 3.4vw, 42px);
+  font-size: clamp(32px, 5vw, 60px);
   letter-spacing: 0.04em;
-  line-height: 1.1;
+  line-height: 1.08;
 }
 .final__sub {
   font-family: var(--f-lore);
   font-style: italic;
-  font-size: 22px;
+  font-size: clamp(22px, 2.4vw, 28px);
   color: var(--nevoa);
 }
 .final .acoes {
-  justify-content: flex-start;
+  margin-top: 26px;
 }
 
 .rodape-inicio {
@@ -1417,32 +1551,28 @@
   .tipo__arte {
     aspect-ratio: 16 / 10;
   }
-  .perso {
+  .perso,
+  .fa,
+  .rumo {
     grid-template-columns: 1fr;
   }
-}
-
-@media (max-width: 1100px) {
-  /* Em tela estreita a Hornet fica no centro da faixa e o texto vem embaixo. */
-  .final {
-    --mw: max(100%, 930px);
-    --hornet: 50%;
+  .rumo {
+    gap: 28px;
   }
-  .final__veu {
-    background: linear-gradient(transparent 70%, var(--fundo));
+  .rumo::before {
+    left: 21px;
+    right: auto;
+    top: 22px;
+    bottom: 22px;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(var(--carmim) 0 12%, rgba(243, 238, 232, 0.25) 12%);
   }
-  .final__sobre {
-    position: static;
-    justify-content: center;
-    padding-block: 28px 8px;
+  .rumo__passo {
+    padding: 0 0 0 52px;
   }
-  .final__texto {
-    width: 100%;
-    justify-items: center;
-    text-align: center;
-  }
-  .final .acoes {
-    justify-content: center;
+  .rumo__no {
+    top: 4px;
   }
 }
 
@@ -1450,7 +1580,6 @@
   .contraste,
   .frases,
   .conquistas,
-  .fa__tres,
   .tipos {
     grid-template-columns: 1fr;
   }
@@ -1469,5 +1598,11 @@
   }
   .explorar__ficha-celular {
     display: block;
+  }
+  .explorar__dica--cena {
+    display: none;
+  }
+  .peregrino {
+    height: 20%;
   }
 }
