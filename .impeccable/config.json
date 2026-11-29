@@ -1,0 +1,71 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/landing/opcoes.html"
+        ],
+        "createdAt": "2026-11-28T20:20:32.009Z",
+        "reason": "Claude: .palco é o palco das animações do hero, sem texto próprio; a cena ocupa a borda de propósito"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "docs/landing/opcoes.html"
+        ],
+        "createdAt": "2026-11-28T21:54:59.528Z",
+        "reason": "Claude: as duas .cena fazem crossfade; a inativa fica em opacidade 0 e a ativa aparece a 1 sob um escurecimento parcial para o título ler"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/landing/opcoes.html"
+        ],
+        "createdAt": "2026-11-28T21:55:01.982Z",
+        "reason": "Claude: o texto da .lugar fica sobre a cena escurecida com sombra de texto; o detector não enxerga a imagem de fundo"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "docs/landing/opcoes.html"
+        ],
+        "createdAt": "2026-11-28T22:54:20.058Z",
+        "reason": "Claude: é a lanterna do hero C original (gruta viva), que o Tiago pediu de volta como era; o brilho é a própria luz da cena"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/landing/template.html"
+        ],
+        "createdAt": "2026-11-29T05:35:55.547Z",
+        "reason": "Claude: template.html é o registro congelado da proposta (o Tiago pediu para não mexer mais; a landing vive em frontend/src/pages/inicio). As leituras de contraste aqui são do detector sem os estilos reais (texto preto sobre branco)"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "docs/landing/template.html"
+        ],
+        "createdAt": "2026-11-29T05:36:00.071Z",
+        "reason": "Claude: template.html é o registro congelado da proposta (o Tiago pediu para não mexer mais; a landing vive em frontend/src/pages/inicio). As leituras de contraste aqui são do detector sem os estilos reais (texto preto sobre branco)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/landing/template.html"
+        ],
+        "createdAt": "2026-11-29T05:36:05.404Z",
+        "reason": "Claude: template.html é o registro congelado da proposta (o Tiago pediu para não mexer mais; a landing vive em frontend/src/pages/inicio). As leituras de contraste aqui são do detector sem os estilos reais (texto preto sobre branco)"
+      }
+    ]
+  }
+}

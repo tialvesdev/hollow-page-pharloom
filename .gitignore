@@ -24,3 +24,8 @@ backend/target/
 # Moodboard: o HTML montado é gerado por tools/build.py
 docs/moodboard/hollow-page-pharloom.html
 docs/moodboard/tools/__pycache__/
+docs/landing/landing-pharloom.html
+docs/landing/opcoes-pharloom.html
+
+# Conta local de desenvolvimento
+CONTA-LOCAL.md
