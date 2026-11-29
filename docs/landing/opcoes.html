@@ -1,0 +1,718 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landing Pharloom</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: página de decisão. Três heros vivos lado a lado em abas, mapa de seções em trilha vertical, dois finais vivos. */
+:root{
+  --breu:#0C0706;--fuligem:#171010;--ferro:#261A18;--vinho:#4A2220;--carmim:#C8323A;--carmim-claro:#E8636A;
+  --brasa:#E8873C;--ambar:#F2AA57;--musgo:#376742;--broto:#8CC06F;--osso:#F3EEE8;--nevoa:#BFB2AC;--linha:rgba(243,238,232,.18);
+  --f-titulo:"Cinzel",Georgia,serif;--f-lore:"Cormorant Garamond",Georgia,serif;--f-ui:"Alegreya Sans",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--breu);color:var(--osso);font-family:var(--f-ui);font-size:17px;line-height:1.55;margin:0}
+h1,h2,h3{font-family:var(--f-titulo);font-weight:600;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:72px 16px}
+.cab{display:grid;gap:12px;margin-bottom:28px;max-width:64ch}
+.cab h2{font-size:clamp(28px,4vw,40px);letter-spacing:.05em;line-height:1.15}
+.cab p{color:var(--nevoa)}
+.eyebrow{font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--ambar)}
+.divisor{width:min(380px,100%);height:26px;color:var(--osso)}
+.orn{fill:currentColor}
+
+/* abas dos heros */
+.abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.aba{min-height:44px;padding:0 18px;border:1.5px solid var(--linha);background:var(--fuligem);cursor:pointer;font-family:var(--f-titulo);font-size:15px;letter-spacing:.08em;color:var(--nevoa)}
+.aba[aria-selected="true"]{border-color:var(--osso);color:var(--osso);background:var(--ferro)}
+.palco{position:relative;height:min(640px,82vh);min-height:480px;overflow:hidden;border:1px solid var(--linha);background:#000}
+.repetir{position:absolute;right:14px;bottom:14px;z-index:20;min-height:38px;padding:0 14px;border:1.5px solid var(--linha);background:rgba(12,7,6,.75);cursor:pointer;font-size:14px}
+.nota{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
+.nota div{background:var(--fuligem);border:1px solid var(--linha);padding:16px 18px}
+.nota b{display:block;font-family:var(--f-titulo);letter-spacing:.06em;margin-bottom:4px}
+.nota p{color:var(--nevoa);font-size:15px}
+
+/* elementos comuns dos heros */
+.hero{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.lockup{position:relative;z-index:5;display:grid;justify-items:center;gap:4px;padding:0 16px}
+.lockup .l1{font-family:var(--f-titulo);font-weight:600;font-size:clamp(15px,2.2vw,22px);letter-spacing:.32em}
+.lockup .l2{font-family:var(--f-titulo);font-weight:700;font-size:clamp(46px,9vw,104px);line-height:.95;letter-spacing:.02em}
+.lockup .tese{font-family:var(--f-lore);font-style:italic;font-size:clamp(18px,2.2vw,23px);color:var(--nevoa);max-width:32ch;margin-top:12px}
+.lockup .moldura{width:min(460px,80vw);height:auto;color:var(--osso)}
+.acoes{display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:center;align-items:center;margin-top:22px}
+.bt{min-height:46px;padding:0 22px;border:1.5px solid var(--osso);background:var(--osso);color:var(--breu);cursor:pointer;font-family:var(--f-titulo);font-weight:700;font-size:15px;letter-spacing:.1em;
+  box-shadow:inset 0 0 0 3px var(--osso),inset 0 0 0 4px var(--breu);text-decoration:none;display:inline-flex;align-items:center}
+.bt:hover{background:#fff}
+.lk{font-family:var(--f-titulo);letter-spacing:.08em;color:var(--nevoa);background:none;border:0;cursor:pointer;font-size:17px;display:inline-flex;gap:10px;align-items:center}
+.lk svg{width:12px;height:22px;opacity:0;transition:opacity .2s}
+.lk svg:last-child{transform:scaleX(-1)}
+.lk:hover{color:var(--osso)}.lk:hover svg{opacity:1}
+canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* A: costura */
+#h-costura{background:radial-gradient(120% 80% at 50% 120%,#6a2a1c 0%,#2a1210 38%,var(--breu) 72%)}
+#h-costura .fio{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;overflow:visible}
+#h-costura .letra{display:inline-block;opacity:0;transform:translateY(14px);filter:blur(6px)}
+#h-costura.rodando .letra{animation:surge .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes surge{to{opacity:1;transform:none;filter:none}}
+#h-costura .moldura{clip-path:inset(0 50% 0 50%)}
+#h-costura.rodando .moldura{animation:abre 1.4s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes abre{to{clip-path:inset(0 0 0 0)}}
+#h-costura .depois{opacity:0}
+#h-costura.rodando .depois{animation:aparece .8s ease-out forwards}
+@keyframes aparece{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* B: mapa a giz */
+#h-mapa{background:#000}
+#h-mapa canvas.mapa{position:absolute;inset:0;width:100%;height:100%}
+#h-mapa .vinheta{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(12,7,6,.15),rgba(12,7,6,.85));pointer-events:none;z-index:2}
+#h-mapa .lockup{background:radial-gradient(closest-side,rgba(12,7,6,.9),rgba(12,7,6,.55) 60%,rgba(12,7,6,0));padding:40px 60px}
+#h-mapa .lockup > *{opacity:0}
+#h-mapa.titulo .lockup > *{animation:aparece .9s ease-out forwards}
+#h-mapa .pinos{position:absolute;inset:0;z-index:3;pointer-events:none}
+#h-mapa .pin{position:absolute;width:16px;height:28px;transform:translate(-50%,-100%);filter:drop-shadow(0 0 6px rgba(200,50,58,.8));animation:cai .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes cai{from{transform:translate(-50%,-260%);opacity:0}to{transform:translate(-50%,-100%);opacity:1}}
+#h-mapa .contador{position:absolute;left:16px;top:16px;z-index:4;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--nevoa);text-shadow:0 1px 4px #000}
+#h-mapa .contador b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#5a3532,#2a1615);box-shadow:0 0 0 2px #1a0e0d,0 0 0 3px rgba(243,238,232,.35);font-family:var(--f-titulo);color:var(--osso);font-variant-numeric:tabular-nums}
+
+/* C: gruta viva */
+#h-gruta{background:#000;cursor:none}
+#h-gruta .fundo{position:absolute;inset:-8% -8% -48% -8%;background:url(img/musgo.webp) 60% 0/cover;filter:saturate(1.1) brightness(.75);animation:respira 22s ease-in-out infinite alternate;will-change:transform}
+@keyframes respira{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.1) translate(-1.5%,1%)}}
+#h-gruta .nevoa{position:absolute;inset:0;background:
+  radial-gradient(60% 30% at 30% 80%,rgba(160,210,150,.18),transparent 70%),radial-gradient(50% 25% at 75% 70%,rgba(160,210,150,.14),transparent 70%);
+  animation:deriva 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes deriva{to{transform:translateX(4%)}}
+#h-gruta .escuro{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 220px at var(--mx,50%) var(--my,55%),rgba(0,0,0,0) 0%,rgba(4,8,5,.55) 55%,rgba(4,8,5,.88) 100%);transition:background .1s}
+#h-gruta .lockup{text-shadow:0 2px 18px rgba(0,0,0,.8)}
+#h-gruta .lanterna{position:absolute;left:var(--mx,50%);top:var(--my,55%);width:14px;height:14px;margin:-7px;border-radius:50%;background:#ffe2a0;box-shadow:0 0 18px 6px rgba(242,170,87,.7);pointer-events:none;z-index:7}
+
+/* seções */
+.trilha{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:s}
+.etapa{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:20px;padding-bottom:28px}
+.etapa::before{counter-increment:s;content:counter(s);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ferro);box-shadow:0 0 0 1.5px var(--osso);font-family:var(--f-titulo);font-weight:700;font-size:20px;position:relative;z-index:1}
+.etapa::after{content:"";position:absolute;left:23px;top:52px;bottom:0;width:2px;background:repeating-linear-gradient(var(--carmim) 0 6px,transparent 6px 12px)}
+.etapa:last-child::after{display:none}
+.etapa.chave::before{background:var(--carmim);box-shadow:0 0 0 1.5px var(--osso),0 0 16px rgba(200,50,58,.6)}
+.cartao{background:var(--fuligem);border:1px solid var(--linha);padding:18px 20px;display:grid;gap:10px;min-width:0}
+.cartao h3{font-size:21px;letter-spacing:.05em}
+.cartao .papel{font-family:var(--f-lore);font-style:italic;font-size:19px;color:var(--ambar);line-height:1.3}
+.cartao dl{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;margin:0;font-size:15px}
+.cartao dt{color:var(--nevoa);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding-top:2px}
+.cartao dd{margin:0}
+.esq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.esq span{border:1px dashed var(--linha);padding:10px;font-size:13px;color:var(--nevoa);text-align:center;background:var(--breu)}
+.esq span b{display:block;color:var(--osso);font-size:14px}
+
+/* CTAs */
+.ctas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.cta-palco{position:relative;min-height:440px;overflow:hidden;border:1px solid var(--linha);display:grid;place-items:center;padding:32px 16px}
+.cta-rot{position:absolute;left:14px;top:12px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--ambar);z-index:3}
+
+/* CTA 1: perfis */
+#cta-perfis{background:radial-gradient(120% 90% at 50% 110%,#5a2418,#1a0b09 55%,#070303)}
+#cta-perfis .t{font-family:var(--f-titulo);font-size:clamp(24px,3.4vw,34px);letter-spacing:.06em;text-align:center}
+#cta-perfis .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px;width:100%;max-width:520px;position:relative;z-index:2}
+.slot{position:relative;aspect-ratio:3/4.2;background:none;border:0;cursor:pointer;padding:18px 14px 14px;display:grid;align-content:end;justify-items:start;gap:4px;text-align:left;color:var(--nevoa);transition:transform .25s}
+.slot::before{content:"";position:absolute;inset:8px;border-left:1.5px solid var(--osso);border-top:1.5px solid var(--osso);opacity:.7;clip-path:polygon(0 0,70% 0,70% 2px,2px 2px,2px 75%,0 75%)}
+.slot::after{content:"";position:absolute;inset:8px;border-right:1.5px solid var(--osso);border-bottom:1.5px solid var(--osso);opacity:.7;clip-path:polygon(30% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 25%,100% 25%,100% 100%,30% 100%)}
+.slot .k{position:absolute;width:42px;height:42px;color:var(--osso)}
+.slot .k.a{left:0;top:0}.slot .k.b{right:0;bottom:0;transform:scale(-1,-1)}
+.slot .n{font-family:var(--f-titulo);font-size:30px;color:var(--osso);line-height:1}
+.slot .o{font-family:var(--f-titulo);font-size:15px;letter-spacing:.08em;color:var(--osso)}
+.slot small{font-size:13px}
+.slot:hover,.slot:focus-visible{transform:translateY(-6px)}
+.slot:hover .o,.slot:focus-visible .o{color:var(--ambar)}
+.slot.cheio{background:linear-gradient(transparent 30%,rgba(12,7,6,.9)),url(img/musgo.webp) 30% 60%/cover;background-clip:content-box}
+.slot.vazio .o{opacity:.55}
+
+/* CTA 2: banco */
+#cta-banco{background:linear-gradient(rgba(6,10,7,.55),rgba(6,10,7,.92)),url(img/musgo.webp) 70% 100%/auto 150%}
+#cta-banco .cena{position:relative;width:min(460px,100%);height:180px;margin-top:10px}
+#cta-banco .chao{position:absolute;left:0;right:0;bottom:16px;height:2px;background:linear-gradient(90deg,transparent,rgba(140,192,111,.7),transparent)}
+#cta-banco .banco{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:170px;height:84px}
+#cta-banco .luz{position:absolute;left:50%;bottom:30px;width:300px;height:160px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(242,170,87,.22),transparent);opacity:.4;transition:opacity .6s}
+#cta-banco .vessel{position:absolute;bottom:18px;left:-60px;width:44px;height:66px;transition:left 1.6s cubic-bezier(.4,0,.3,1),bottom .35s ease .0s}
+#cta-banco.sentar .vessel{left:calc(50% - 22px);bottom:48px;transition:left 1.6s cubic-bezier(.4,0,.3,1),bottom .35s ease 1.6s}
+#cta-banco.sentar .luz{opacity:1;transition-delay:1.6s}
+#cta-banco .salvo{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:14px;color:var(--ambar);letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:0;transition:opacity .5s}
+#cta-banco.sentar .salvo{opacity:1;transition-delay:2.1s}
+#cta-banco .t{font-family:var(--f-titulo);font-size:clamp(24px,3.4vw,34px);letter-spacing:.06em;text-align:center}
+#cta-banco p.s{color:var(--nevoa);text-align:center;margin-top:6px;font-family:var(--f-lore);font-style:italic;font-size:20px}
+
+/* motivos */
+.motivos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.motivo{background:var(--fuligem);border:1px solid var(--linha);padding:18px;display:grid;gap:8px;align-content:start}
+.motivo h3{font-size:18px;letter-spacing:.05em}
+.motivo p{color:var(--nevoa);font-size:15px}
+.motivo .onde{font-size:13px;color:var(--ambar)}
+
+.cartao .manchete{font-family:var(--f-titulo);font-size:clamp(19px,2.4vw,24px);letter-spacing:.04em;border-left:2px solid var(--carmim);padding:2px 0 2px 14px}
+.contraste{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.contraste>div{position:relative;height:230px;overflow:hidden;border:1px solid var(--linha);background:var(--breu)}
+.contraste .rot{position:absolute;left:10px;top:8px;z-index:3;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--nevoa)}
+.feed .rolo{position:absolute;left:12px;right:12px;top:0;display:grid;gap:8px;animation:rola 9s linear infinite}
+.feed .post{height:46px;background:var(--ferro);border:1px solid rgba(243,238,232,.08);display:flex;gap:8px;align-items:center;padding:0 8px;font-size:13px;color:var(--nevoa)}
+.feed .post i{width:26px;height:26px;border-radius:50%;background:#3a2a28;flex:none}
+.feed .post.arte{height:86px;border-color:var(--carmim)}
+.feed .post.arte span{flex:1;height:66px;background:url(img/musgo.webp) 40% 60%/cover}
+.feed::after,.guarda::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--breu),transparent 22%,transparent 78%,var(--breu))}
+.guarda{background:url(img/salas-musgo.webp) 36% 62%/190% auto no-repeat}
+.guarda .pino{position:absolute;left:44%;top:58%;width:18px;height:31px;transform:translate(-50%,-100%);filter:drop-shadow(0 0 6px rgba(200,50,58,.9))}
+.guarda .ficha{position:absolute;left:44%;top:58%;transform:translate(14px,-60px);background:rgba(12,7,6,.92);border:1px solid var(--osso);padding:6px 8px;display:flex;gap:8px;align-items:center;font-size:13px;z-index:2}
+.guarda .ficha span{width:44px;height:34px;background:url(img/musgo.webp) 40% 60%/cover}
+.guarda .ficha b{display:block;font-size:13px}
+@keyframes rola{from{transform:translateY(240px)}to{transform:translateY(-560px)}}
+@media (max-width:640px){.contraste{grid-template-columns:1fr}}
+
+/* entrada de área genérica, usada pelos heros e finais novos */
+.abre{clip-path:inset(0 50% 0 50%)}
+.vivo .abre{animation:abre-c 1.3s cubic-bezier(.6,0,.2,1) forwards,brilho 1.6s ease-out forwards;animation-delay:var(--d,0s)}
+@keyframes abre-c{to{clip-path:inset(0 0 0 0)}}
+@keyframes brilho{30%{filter:drop-shadow(0 0 10px rgba(243,238,232,.8))}to{filter:none}}
+.vivo .letra{animation:surge .9s cubic-bezier(.2,.7,.2,1) forwards}
+.vivo .depois{animation:aparece .8s ease-out forwards;animation-delay:var(--d,0s)}
+.novo .letra{display:inline-block;opacity:0;transform:translateY(10px);filter:blur(6px)}
+.novo .depois{opacity:0}
+.novo .lockup{text-shadow:0 2px 18px rgba(0,0,0,.9)}
+
+/* D: a parede */
+#h-parede{background:#070404;overflow:hidden}
+.cena3d{position:absolute;inset:0;z-index:0;overflow:hidden}
+.novo .veu,.novo .halo{z-index:1}.novo .lockup{z-index:5}
+.plano{position:absolute;left:50%;top:50%;width:150%;height:220%;transform:translate(-50%,-50%) rotateX(24deg) rotateZ(-9deg);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;opacity:0;transition:opacity 1.2s ease}
+#h-parede.vivo .plano{opacity:1}
+.coluna{display:flex;flex-direction:column;gap:14px;animation:sobe var(--t,40s) linear infinite}
+.coluna.desce{animation-direction:reverse}
+@keyframes sobe{to{transform:translateY(calc(-50% - 7px))}}
+.tile{position:relative;flex:none;border:1px solid rgba(243,238,232,.22);background:#1a1010 center/cover}
+.tile.r{aspect-ratio:420/519}.tile.p{aspect-ratio:720/315}
+.tile i{position:absolute;left:8px;bottom:8px;font-style:normal;font-size:12px;background:rgba(12,7,6,.85);padding:2px 7px;border:1px solid rgba(243,238,232,.25);white-space:nowrap}
+#h-parede .veu{position:absolute;inset:0;pointer-events:none;background:radial-gradient(56% 58% at 50% 52%,rgba(7,4,4,.96),rgba(7,4,4,.86) 45%,rgba(7,4,4,.45) 80%,rgba(7,4,4,.3)),linear-gradient(#070404,transparent 16%,transparent 84%,#070404)}
+
+/* E: letras-janela */
+#h-letras{background:#070404;overflow:hidden}
+#h-letras .borrado{position:absolute;inset:-6%;background:url(img/keyart.webp) center/cover;filter:blur(22px) brightness(.32) saturate(1.2);transform:scale(1.08)}
+#h-letras .centro{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;text-align:center;padding:0 12px}
+.janela{font-family:var(--f-titulo);font-weight:700;font-size:clamp(46px,12.2vw,172px);line-height:.92;letter-spacing:.01em;color:transparent;
+  background:url(img/keyart.webp) var(--bx,50%) 42%/auto 175%;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1px rgba(243,238,232,.4);
+  transform-origin:66% 55%;transform:scale(14);filter:drop-shadow(0 0 40px rgba(200,50,58,.25))}
+#h-letras.vivo .janela{transform:scale(1);transition:transform 2.6s cubic-bezier(.7,0,.15,1)}
+#h-letras .moldura{width:min(560px,82vw);height:auto;color:var(--osso)}
+#h-letras .l1{font-family:var(--f-titulo);font-weight:600;font-size:clamp(14px,2vw,20px);letter-spacing:.32em}
+#h-letras .tese{font-family:var(--f-lore);font-style:italic;font-size:clamp(18px,2.2vw,23px);color:var(--osso);max-width:34ch;margin-top:6px}
+
+/* F: profundidade */
+#h-fundo{background:radial-gradient(60% 60% at 50% 50%,#1c0e0d,#070404 75%);overflow:hidden}
+.mundo3d{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s ease-out}
+.c3{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform,opacity;background:rgba(23,16,16,.94);border:1px solid rgba(243,238,232,.28);padding:8px;display:grid;gap:6px;font-size:13px;color:var(--nevoa);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.c3 .img{background:center/cover;border:1px solid rgba(243,238,232,.12)}
+.c3 b{color:var(--osso);font-weight:700}
+.c3 .linha{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.c3 .av{width:18px;height:18px;border-radius:50%;background:#3a2a28;flex:none;box-shadow:0 0 0 1px rgba(243,238,232,.4)}
+.c3 .barras{display:flex;gap:2px;align-items:end;height:26px}
+.c3 .barras span{flex:1;background:var(--carmim-claro);opacity:.8}
+.c3 .txt{font-family:var(--f-lore);font-style:italic;font-size:16px;color:var(--osso);line-height:1.25}
+#h-fundo .lockup{text-shadow:0 2px 22px #000}
+#h-fundo .halo{position:absolute;left:50%;top:50%;width:min(720px,96%);height:420px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(7,4,4,.92),rgba(7,4,4,.5) 70%,transparent);pointer-events:none}
+
+/* finais novos ocupam a linha toda */
+.cta-palco.largo{grid-column:1/-1}
+.cta-palco .titulo-cta{font-family:var(--f-titulo);font-size:clamp(26px,3.6vw,40px);letter-spacing:.05em;line-height:1.12;text-align:center}
+.cta-palco .sub-cta{font-family:var(--f-lore);font-style:italic;font-size:20px;color:var(--nevoa);text-align:center;margin-top:6px}
+
+/* 3: o mural */
+#cta-mural{background:#0a0606;padding:0;display:grid;grid-template-rows:auto 1fr auto;min-height:560px;place-items:stretch}
+.fila{display:flex;gap:16px;width:max-content;animation:anda 60s linear infinite;padding:18px 0}
+.fila.volta{animation-direction:reverse;animation-duration:70s}
+@keyframes anda{to{transform:translateX(calc(-50% - 8px))}}
+.membro{width:230px;flex:none;background:var(--fuligem);border:1px solid var(--linha);overflow:hidden;opacity:.75}
+.membro .capa{height:58px;background:center/cover}
+.membro .info{padding:0 12px 12px;display:grid;gap:1px;margin-top:-20px;position:relative}
+.membro .ret{width:44px;height:44px;border:1.5px solid var(--osso);background:var(--breu);box-shadow:0 0 0 3px var(--fuligem)}
+.membro .ret svg,.membro .ins svg{display:block;width:100%;height:100%}
+.membro .nm{display:flex;align-items:center;gap:8px;margin-top:6px}
+.membro .nm b{font-family:var(--f-titulo);font-size:16px}
+.membro .ins{width:22px;height:22px;animation:flutua 3.4s ease-in-out infinite}
+.membro .tt{font-family:var(--f-lore);font-style:italic;color:var(--ambar);font-size:16px}
+.membro small{color:var(--nevoa);font-size:13px}
+@keyframes flutua{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+.mural-meio{position:relative;display:grid;place-items:center;padding:18px 16px}
+.painel{position:relative;background:rgba(12,7,6,.96);border:1.5px solid var(--osso);padding:30px clamp(20px,5vw,56px) 26px;display:grid;justify-items:center;gap:6px;width:min(600px,100%);box-shadow:0 0 0 8px rgba(12,7,6,.6),0 30px 60px rgba(0,0,0,.7)}
+.painel .k{position:absolute;width:34px;height:34px;color:var(--osso)}
+.painel .k.a{left:-11px;top:-11px}.painel .k.b{right:-11px;bottom:-11px;transform:scale(-1,-1)}
+.painel .acoes{margin-top:16px}
+.mural-borda{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+
+/* 4: atividade ao vivo */
+#cta-ativ{background:radial-gradient(50% 60% at 80% 40%,rgba(200,50,58,.12),transparent 70%),#0a0606;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding-inline:max(16px,4vw)}
+#cta-ativ .esq-cta{display:grid;gap:8px;justify-items:start}
+#cta-ativ .titulo-cta,#cta-ativ .sub-cta{text-align:left}
+.numeros{display:flex;gap:28px;margin-top:14px;flex-wrap:wrap}
+.numeros div{display:grid}
+.numeros b{font-family:var(--f-titulo);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.numeros span{font-size:14px;color:var(--nevoa)}
+#cta-ativ .acoes{justify-content:flex-start;margin-top:18px}
+.pilha{position:relative;height:420px;width:100%}
+.aviso{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:rgba(23,16,16,.96);border:1px solid rgba(243,238,232,.3);padding:10px 14px 10px 10px;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s;font-size:15px}
+.aviso .mini{width:64px;height:48px;background:center/cover;border:1px solid rgba(243,238,232,.15)}
+.aviso .mini.icone{display:grid;place-items:center;background:var(--ferro);color:var(--carmim-claro)}
+.aviso p{color:var(--nevoa);line-height:1.35}
+.aviso b{color:var(--osso)}
+.aviso small{display:block;font-size:13px;color:var(--ambar);margin-top:2px}
+.aviso .k{position:absolute;width:20px;height:20px;color:var(--osso);left:-7px;top:-7px}
+.aviso.novo-aviso{transform:translateX(40px);opacity:0}
+
+/* 5: o mosaico */
+#cta-mosaico{background:#070404;padding:0;min-height:0;display:block}
+.mosaico{position:relative;left:50%;width:max(100%,920px);aspect-ratio:1920/620;transform:translateX(-50%);display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(4,1fr);gap:6px;transition:gap 1.2s ease 1.4s}
+.peca-m{background:url(img/keyart.webp) 0 0/1200% 400% no-repeat;opacity:0;transform:var(--de);transition:transform 1.4s cubic-bezier(.2,.8,.2,1),opacity .9s ease;transition-delay:var(--dl)}
+#cta-mosaico.junto .mosaico{gap:0}
+#cta-mosaico.junto .peca-m{opacity:1;transform:none}
+#cta-mosaico .sobre{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;text-align:center;padding:16px;background:radial-gradient(48% 70% at 50% 50%,rgba(7,4,4,.86),rgba(7,4,4,.35) 75%,transparent);opacity:0;transition:opacity 1s ease 2.4s;text-shadow:0 2px 16px #000}
+#cta-mosaico.junto .sobre{opacity:1}
+#cta-mosaico .moldura{width:min(380px,70vw);height:auto;color:var(--osso)}
+#cta-mosaico .acoes{margin-top:14px}
+
+@media (max-width:760px){
+  #cta-ativ{grid-template-columns:1fr;gap:20px;padding-block:52px 24px}
+  .pilha{height:360px}
+  #cta-mosaico .sobre{background:rgba(7,4,4,.7)}
+  .mosaico{width:max(100%,820px)}
+}
+
+@media (max-width:640px){
+  .cartao dl{grid-template-columns:1fr}
+  .esq{grid-template-columns:1fr}
+  .etapa{grid-template-columns:48px minmax(0,1fr);gap:12px}
+  .etapa::before{width:40px;height:40px;font-size:17px}
+  .etapa::after{left:19px;top:44px}
+  #cta-perfis .slots{gap:8px}
+  .slot .n{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">{{SPRITE}}</svg>
+
+<header class="wrap" style="padding-block:56px 0">
+  <div class="cab" style="margin:0">
+    <h1 style="font-size:clamp(34px,5vw,52px);letter-spacing:.04em;line-height:1.1">A landing da Pharloom, quarta volta</h1>
+    <svg class="divisor orn" viewBox="0 0 420 28" aria-hidden="true"><use href="#carretel"/></svg>
+    <p>Os três primeiros heros e os dois primeiros finais voltaram como eram. Ao lado deles, três heros e três finais novos, feitos só com imagens reais do jogo, tipografia e movimento.</p>
+  </div>
+</header>
+
+<main>
+<section class="wrap" id="heros" aria-labelledby="t-heros">
+  <div class="cab">
+    <h2 id="t-heros">Hero</h2>
+    <p>A, B e C são os originais. D, E e F são a direção nova: nada desenhado à mão, só prints e arte oficial do jogo, o nome grande e muito movimento.</p>
+  </div>
+  <div class="abas" role="tablist" aria-label="Conceitos de hero">
+    <button class="aba" role="tab" aria-selected="true" data-h="h-costura">A. A costura</button>
+    <button class="aba" role="tab" aria-selected="false" data-h="h-mapa">B. O mapa a giz</button>
+    <button class="aba" role="tab" aria-selected="false" data-h="h-gruta">C. A gruta viva</button>
+    <button class="aba" role="tab" aria-selected="false" data-h="h-parede">D. A parede</button>
+    <button class="aba" role="tab" aria-selected="false" data-h="h-letras">E. Letras-janela</button>
+    <button class="aba" role="tab" aria-selected="false" data-h="h-fundo">F. Profundidade</button>
+  </div>
+  <div class="palco">
+    <!-- A -->
+    <div class="hero" id="h-costura" role="tabpanel" aria-label="A costura">
+      <canvas class="fx" id="brasas-a"></canvas>
+      <div class="lockup">
+        <svg class="moldura orn" viewBox="0 0 600 120" aria-hidden="true"><use href="#t-agulha"/></svg>
+        <div class="l1" aria-label="Hollow Page"></div>
+        <div class="l2" aria-label="Pharloom"></div>
+        <svg class="moldura orn" viewBox="0 0 600 120" aria-hidden="true" style="transform:scaleY(-1)"><use href="#t-carretel"/></svg>
+        <p class="tese depois">Um mapa do reino onde cada ponto guarda o que os fãs fizeram ali.</p>
+        <div class="acoes depois"><a class="bt" href="#ctas">Criar conta</a><button class="lk"><svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg>Já tenho conta<svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg></button></div>
+      </div>
+      <svg class="fio" id="fio" aria-hidden="true"></svg>
+    </div>
+    <!-- B -->
+    <div class="hero" id="h-mapa" role="tabpanel" aria-label="O mapa a giz" hidden>
+      <canvas class="mapa" id="cv-mapa"></canvas>
+      <div class="pinos" id="pinos-b"></div>
+      <div class="vinheta"></div>
+      <div class="contador"><b id="cont-b">0</b><span>pontos com posts<br>agora no mapa</span></div>
+      <div class="lockup">
+        <div class="l1">Hollow Page</div>
+        <div class="l2">Pharloom</div>
+        <p class="tese">Cada agulha é um lugar onde alguém deixou alguma coisa.</p>
+        <div class="acoes"><a class="bt" href="#ctas">Criar conta</a><button class="lk"><svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg>Explorar sem conta<svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg></button></div>
+      </div>
+    </div>
+    <!-- C -->
+    <div class="hero" id="h-gruta" role="tabpanel" aria-label="A gruta viva" hidden>
+      <div class="fundo"></div>
+      <div class="nevoa"></div>
+      <canvas class="fx" id="vagalumes"></canvas>
+      <div class="escuro"></div>
+      <div class="lockup">
+        <svg class="moldura orn" viewBox="0 0 600 120" aria-hidden="true"><use href="#t-agulha"/></svg>
+        <div class="l1">Hollow Page</div>
+        <div class="l2">Pharloom</div>
+        <svg class="moldura orn" viewBox="0 0 600 120" aria-hidden="true" style="transform:scaleY(-1)"><use href="#t-agulha"/></svg>
+        <p class="tese">Ilumine o caminho. Alguém já passou por aqui.</p>
+        <div class="acoes"><a class="bt" href="#ctas">Criar conta</a></div>
+      </div>
+      <div class="lanterna"></div>
+    </div>
+    <!-- D -->
+    <div class="hero novo" id="h-parede" role="tabpanel" aria-label="A parede" hidden>
+      <div class="cena3d" style="perspective:1400px"><div class="plano" id="plano"></div></div>
+      <div class="veu"></div>
+      <div class="lockup"></div>
+    </div>
+    <!-- E -->
+    <div class="hero novo" id="h-letras" role="tabpanel" aria-label="Letras-janela" hidden>
+      <div class="borrado"></div>
+      <div class="centro">
+        <svg class="moldura abre orn" viewBox="0 0 600 120" aria-hidden="true" style="--d:1.9s"><use href="#t-agulha"/></svg>
+        <div class="l1 depois" style="--d:2.1s">HOLLOW PAGE</div>
+        <h2 class="janela" id="janela">PHARLOOM</h2>
+        <svg class="moldura abre orn" viewBox="0 0 600 120" aria-hidden="true" style="transform:scaleY(-1);--d:2.3s"><use href="#t-carretel"/></svg>
+        <p class="tese depois" style="--d:2.7s">Um mapa do reino onde cada ponto guarda o que os fãs fizeram ali.</p>
+        <div class="acoes depois" style="--d:3s"><a class="bt" href="#ctas">Criar conta</a><button class="lk"><svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg>Já tenho conta<svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg></button></div>
+      </div>
+    </div>
+    <!-- F -->
+    <div class="hero novo" id="h-fundo" role="tabpanel" aria-label="Profundidade" hidden>
+      <div class="cena3d" style="perspective:900px"><div class="mundo3d" id="mundo3d"></div></div>
+      <div class="halo"></div>
+      <div class="lockup"></div>
+    </div>
+    <button class="repetir" id="repetir">Repetir</button>
+  </div>
+  <div class="nota" id="nota"></div>
+</section>
+
+<section class="wrap" id="secoes" aria-labelledby="t-secoes">
+  <div class="cab">
+    <h2 id="t-secoes">As sete seções</h2>
+    <p>Na ordem que você passou. Cada uma tem um papel, uma manchete proposta e o que ela empresta para o resto do site. As vermelhas são as que carregam a página.</p>
+  </div>
+  <ol class="trilha">
+    <li class="etapa chave"><div class="cartao">
+      <h3>Hero</h3><p class="papel">Prender em três segundos e já mostrar a linguagem do site.</p>
+      <p class="manchete">Hollow Page Pharloom</p>
+      <dl><dt>O que tem</dt><dd>O nome entre as duas molduras, a frase "um mapa do reino onde cada ponto guarda o que os fãs fizeram ali", criar conta e o link de entrar.</dd>
+      <dt>Movimento</dt><dd>Um dos heros acima. Ao rolar para baixo, as molduras fecham de volta para o centro e o nome some, como a entrada de área do jogo indo embora.</dd>
+      <dt>Leva para o site</dt><dd>Toda troca de região e toda tela grande abre desse jeito.</dd></dl>
+    </div></li>
+    <li class="etapa chave"><div class="cartao">
+      <h3>Como é o mapa</h3><p class="papel">Explicar o coração do sistema mostrando, não descrevendo.</p>
+      <p class="manchete">O mapa é o feed</p>
+      <dl><dt>O que tem</dt><dd>Uma cena presa na tela enquanto você rola, em três tempos, com uma frase curta em cada um.</dd>
+      <dt>Movimento</dt><dd>Guiado pela rolagem. O mapa das regiões dá zoom em Moss Grotto e vira o mapa de salas. Uma agulha acende e o mini feed abre do centro, com a mesma abertura do hero. Rolar para cima desfaz.</dd>
+      <dt>Leva para o site</dt><dd>É a navegação de verdade: o mesmo zoom liga o mapa de viagem ao de salas.</dd></dl>
+      <div class="esq"><span><b>1. Viaje</b>o reino inteiro, com as regiões que têm movimento</span><span><b>2. Entre</b>zoom na região, as salas aparecem</span><span><b>3. Pare</b>a agulha abre o que deixaram ali</span></div>
+    </div></li>
+    <li class="etapa"><div class="cartao">
+      <h3>O intuito do site</h3><p class="papel">Dizer por que isso existe.</p>
+      <p class="manchete">O feed esquece. O mapa guarda.</p>
+      <dl><dt>O que tem</dt><dd>Duas janelas lado a lado. Numa, um feed comum onde uma fanart passa e some no meio de tudo. Na outra, a mesma fanart presa no lugar do jogo que a inspirou, parada. Embaixo, duas frases: o que os fãs fazem se espalha e se perde em dois dias; aqui fica no lugar a que pertence.</dd>
+      <dt>Movimento</dt><dd>O feed rola sozinho, a agulha não se mexe. A comparação é o movimento.</dd>
+      <dt>Leva para o site</dt><dd>A ideia de lugar nos textos: "ninguém deixou nada aqui ainda", "três pessoas passaram por esta sala".</dd></dl>
+      <div class="contraste" aria-hidden="true">
+        <div class="feed"><span class="rot">Num feed</span><div class="rolo">
+          <div class="post"><i></i>bom dia, alguém vai jogar hoje</div><div class="post"><i></i>print do chefe de ontem</div><div class="post"><i></i>teoria sobre a Hornet</div>
+          <div class="post arte"><i></i><span></span></div>
+          <div class="post"><i></i>meme da forja</div><div class="post"><i></i>link de speedrun</div><div class="post"><i></i>alguém achou o banco?</div><div class="post"><i></i>vou dormir</div><div class="post"><i></i>reclamação do patch</div><div class="post"><i></i>print do mapa</div><div class="post"><i></i>mais um meme</div>
+        </div></div>
+        <div class="guarda"><span class="rot">No mapa</span><svg class="pino" viewBox="0 0 30 52"><use href="#agulha"/></svg><div class="ficha"><span></span><div><b>@lira</b>há 3 meses</div></div></div>
+      </div>
+    </div></li>
+    <li class="etapa"><div class="cartao">
+      <h3>O que pode ser postado</h3><p class="papel">Mostrar que cabe mais do que desenho.</p>
+      <p class="manchete">Cinco jeitos de deixar algo</p>
+      <dl><dt>O que tem</dt><dd>Os cinco cards de post do moodboard funcionando. A fanart ocupa o bloco grande, por ser o mais comum. O áudio toca as barras, o vídeo mostra a capa, o mod mostra versão e link, o texto aparece inteiro.</dd>
+      <dt>Movimento</dt><dd>Cada card chega com a moldura simples abrindo do centro, um depois do outro, quando entra na tela.</dd>
+      <dt>Leva para o site</dt><dd>A tela de publicar escolhe o tipo com os mesmos cards.</dd></dl>
+    </div></li>
+    <li class="etapa"><div class="cartao">
+      <h3>Personalização</h3><p class="papel">Dar vontade de ter um perfil.</p>
+      <p class="manchete">Seu vessel, sua insígnia</p>
+      <dl><dt>O que tem</dt><dd>À esquerda, um vessel que a visita monta ali mesmo: máscara, capa e o que leva na mão. À direita, o cartão de perfil com capa, título e a insígnia flutuando ao lado do nome. Embaixo, três conquistas e o que cada uma destrava.</dd>
+      <dt>Movimento</dt><dd>Trocar uma peça reabre a moldura do retrato do centro. A insígnia flutua. A conquista trancada mostra a barra de progresso enchendo.</dd>
+      <dt>Leva para o site</dt><dd>A tela de editar o vessel e o aviso de conquista.</dd></dl>
+    </div></li>
+    <li class="etapa"><div class="cartao">
+      <h3>Feito por fã</h3><p class="papel">Confiança, sem parecer contrato.</p>
+      <p class="manchete">Feito por fã, para fã</p>
+      <dl><dt>O que tem</dt><dd>Três linhas curtas: é de graça, não tem anúncio, o código é aberto. Quem faz, com o link do GitHub. O crédito à Team Cherry pelo jogo, pelos mapas e pelas imagens.</dd>
+      <dt>Movimento</dt><dd>Nenhum. É a pausa antes do final.</dd>
+      <dt>Leva para o site</dt><dd>O rodapé e a página sobre.</dd></dl>
+    </div></li>
+    <li class="etapa chave"><div class="cartao">
+      <h3>Call to action</h3><p class="papel">Fechar forte e levar para criar conta.</p>
+      <dl><dt>O que tem</dt><dd>Um dos finais abaixo.</dd>
+      <dt>Leva para o site</dt><dd>A tela de criar conta continua de onde o final parou.</dd></dl>
+    </div></li>
+  </ol>
+</section>
+
+<section class="wrap" id="ctas" aria-labelledby="t-ctas">
+  <div class="cab">
+    <h2 id="t-ctas">O final</h2>
+    <p>1 e 2 são os originais. 3, 4 e 5 são novos: mostram gente, movimento e o jogo de verdade, em vez de uma cena desenhada.</p>
+  </div>
+  <div class="ctas">
+    <div class="cta-palco" id="cta-perfis">
+      <span class="cta-rot">1. Escolha o perfil</span>
+      <canvas class="fx" id="brasas-cta"></canvas>
+      <div style="display:grid;justify-items:center;width:100%;position:relative;z-index:2">
+        <div class="t">Escolha seu perfil</div>
+        <svg class="divisor orn" viewBox="0 0 420 28" aria-hidden="true" style="width:240px"><use href="#carretel"/></svg>
+        <div class="slots">
+          <button class="slot cheio" aria-label="Exemplo de perfil de lira"><svg class="k a orn" viewBox="0 0 120 120"><use href="#k-espinho"/></svg><svg class="k b orn" viewBox="0 0 120 120"><use href="#k-espinho"/></svg><span class="n">1.</span><span class="o">@lira</span><small>Bone Bottom, 7h07</small></button>
+          <button class="slot vazio"><svg class="k a orn" viewBox="0 0 120 120"><use href="#k-espinho"/></svg><svg class="k b orn" viewBox="0 0 120 120"><use href="#k-espinho"/></svg><span class="n">2.</span><span class="o">Novo jogo</span><small>Criar conta</small></button>
+          <button class="slot vazio"><svg class="k a orn" viewBox="0 0 120 120"><use href="#k-espinho"/></svg><svg class="k b orn" viewBox="0 0 120 120"><use href="#k-espinho"/></svg><span class="n">3.</span><span class="o">Continuar</span><small>Entrar</small></button>
+        </div>
+      </div>
+    </div>
+    <div class="cta-palco" id="cta-banco">
+      <span class="cta-rot">2. Sente no banco</span>
+      <div style="display:grid;justify-items:center;width:100%;position:relative;z-index:2">
+        <div class="t">Sente no banco</div>
+        <p class="s">Aqui o seu progresso fica salvo.</p>
+        <div class="cena">
+          <div class="luz"></div>
+          <div class="chao"></div>
+          <svg class="banco" viewBox="0 0 170 84" aria-hidden="true"><g fill="#0e0807" stroke="#d8cfc6" stroke-opacity=".55" stroke-width="1.4"><path d="M8 36 C 45 22, 125 22, 162 36 L162 43 L8 43Z"/><path d="M18 8 C 55 -3, 115 -3, 152 8 L152 15 C 115 6, 55 6, 18 15Z"/><path d="M22 43 L16 84 L26 84 L30 43Z M148 43 L154 84 L144 84 L140 43Z M28 15 L30 36 L36 36 L34 15Z M142 15 L140 36 L134 36 L136 15Z M80 15 L82 36 L88 36 L90 15Z"/></g></svg>
+          <svg class="vessel" viewBox="0 -8 60 100" aria-hidden="true"><path d="M25.5 70 L24 89 M34.5 70 L36 89" stroke="#1a0f0e" stroke-width="3.6" stroke-linecap="round"/><path d="M30 33 C 17 37, 13 57, 10 75 L16 71 L20 77 L25 71 L30 77 L35 71 L40 77 L44 71 L50 75 C 47 57, 43 37, 30 33Z" fill="#b8612e"/><g fill="none" stroke="#F3EEE8" stroke-width="1.8" stroke-linecap="round"><path d="M26 12 C 24 2, 17 -1, 14 3"/><path d="M34 12 C 36 2, 43 -1, 46 3"/></g><path d="M30 4 C 44 16, 43 36, 30 36 C 17 36, 16 16, 30 4Z" fill="#F3EEE8"/><ellipse cx="25.3" cy="24" rx="2.6" ry="3.9" fill="#0C0706"/><ellipse cx="34.7" cy="24" rx="2.6" ry="3.9" fill="#0C0706"/></svg>
+          <span class="salvo">Jogo salvo</span>
+        </div>
+        <div class="acoes" style="margin-top:8px"><button class="bt" id="sentar">Criar conta</button></div>
+      </div>
+    </div>
+    <div class="cta-palco largo" id="cta-mural">
+      <span class="cta-rot">3. O mural</span>
+      <div class="mural-borda"><div class="fila" id="fila-1"></div></div>
+      <div class="mural-meio">
+        <div class="painel">
+          <svg class="k a orn" viewBox="0 0 120 120" aria-hidden="true"><use href="#k-espinho"/></svg><svg class="k b orn" viewBox="0 0 120 120" aria-hidden="true"><use href="#k-espinho"/></svg>
+          <h3 class="titulo-cta">Seu perfil entra nessa fila</h3>
+          <p class="sub-cta">Vessel, título e insígnia. Tudo se ganha andando pelo mapa.</p>
+          <div class="acoes"><a class="bt" href="#">Criar conta</a><button class="lk"><svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg>Já tenho conta<svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg></button></div>
+        </div>
+      </div>
+      <div class="mural-borda"><div class="fila volta" id="fila-2"></div></div>
+    </div>
+
+    <div class="cta-palco largo" id="cta-ativ">
+      <span class="cta-rot">4. Agora mesmo</span>
+      <div class="esq-cta">
+        <h3 class="titulo-cta">Agora mesmo, em algum canto de Pharloom</h3>
+        <p class="sub-cta">Alguém está deixando um desenho, um cover ou uma dica. O próximo pode ser seu.</p>
+        <div class="numeros"><div><b id="n-posts">1.284</b><span>posts no mapa</span></div><div><b id="n-hoje">37</b><span>hoje</span></div><div><b>22</b><span>regiões</span></div></div>
+        <div class="acoes"><a class="bt" href="#">Criar conta</a><button class="lk"><svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg>Já tenho conta<svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg></button></div>
+      </div>
+      <div class="pilha" id="pilha" aria-live="off"></div>
+    </div>
+
+    <div class="cta-palco largo" id="cta-mosaico">
+      <span class="cta-rot">5. O mosaico</span>
+      <div class="mosaico" id="mosaico" aria-hidden="true"></div>
+      <div class="sobre">
+        <svg class="moldura abre orn" viewBox="0 0 600 120" aria-hidden="true" style="--d:2.4s"><use href="#t-sino"/></svg>
+        <h3 class="titulo-cta">O reino inteiro, pelos olhos de quem joga</h3>
+        <p class="sub-cta">Falta a sua parte.</p>
+        <div class="acoes"><a class="bt" href="#">Criar conta</a><button class="lk"><svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg>Já tenho conta<svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg></button></div>
+      </div>
+      <button class="repetir" id="repetir-mosaico">Repetir</button>
+    </div>
+  </div>
+  <div class="nota">
+    <div><b>3. O mural</b><p>Duas filas de perfis passando: retrato, título, insígnia. No meio, o convite com a moldura de espinho. Mostra que tem gente e o que você ganha.</p></div>
+    <div><b>4. Agora mesmo</b><p>Avisos chegando em pilha, como o aviso de item do jogo: quem deixou o quê e onde. Os números sobem junto. Pode vir da API de verdade.</p></div>
+    <div><b>5. O mosaico</b><p>Peças soltas voam e se montam na arte oficial do jogo, a moldura abre e o convite aparece. É o mais cinematográfico dos cinco.</p></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+const calma=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function brasas(cv,n){const cx=cv.getContext('2d');let W,H,bs=[];function t(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}t();addEventListener('resize',t);
+  for(let i=0;i<n;i++)bs.push({x:Math.random(),y:Math.random(),v:.0006+Math.random()*.0016,l:4+Math.random()*12,a:.25+Math.random()*.6,d:(Math.random()-.5)*.0006});
+  (function f(){if(!cv.offsetWidth){requestAnimationFrame(f);return}if(cv.width!==cv.offsetWidth)t();cx.clearRect(0,0,W,H);for(const b of bs){if(!calma){b.y-=b.v;b.x+=b.d+.0004;if(b.y<-.05){b.y=1.05;b.x=Math.random()}}
+    cx.strokeStyle=`rgba(242,${120+Math.round(b.a*60)},70,${b.a*(.3+.7*b.y)})`;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(b.x*W,b.y*H);cx.lineTo(b.x*W-b.l*.35,b.y*H+b.l);cx.stroke()}requestAnimationFrame(f)})()}
+brasas(document.getElementById('brasas-a'),70);brasas(document.getElementById('brasas-cta'),50);
+
+// ----- A: costura -----
+const A=document.getElementById('h-costura'),fio=document.getElementById('fio');
+function letras(el,txt,atraso,passo){el.innerHTML=[...txt].map((c,i)=>`<span class="letra" style="animation-delay:${(atraso+i*passo).toFixed(2)}s">${c===' '?'&nbsp;':c}</span>`).join('')}
+letras(A.querySelector('.l1'),'HOLLOW PAGE',1.5,.04);letras(A.querySelector('.l2'),'Pharloom',1.0,.09);
+A.querySelectorAll('.moldura')[0].style.animationDelay='1.9s';A.querySelectorAll('.moldura')[1].style.animationDelay='2.1s';
+A.querySelector('.tese').style.animationDelay='2.6s';A.querySelector('.acoes').style.animationDelay='2.9s';
+function costura(){
+  A.classList.remove('rodando');void A.offsetWidth;
+  const r=A.getBoundingClientRect(),l2=A.querySelector('.l2').getBoundingClientRect();
+  const W=r.width,H=r.height,y=l2.top-r.top+l2.height*.55,x0=l2.left-r.left-30,x1=l2.right-r.left+30;
+  // a linha entra pela esquerda, faz pontos por dentro do título e sai em laço
+  let d=`M-40 ${H*.78} C ${W*.12} ${H*.7}, ${x0-60} ${y+80}, ${x0} ${y}`;
+  const n=7,dx=(x1-x0)/n;for(let i=0;i<n;i++){const a=x0+dx*i,b=a+dx;d+=` Q ${a+dx*.5} ${y+(i%2?-46:46)}, ${b} ${y}`}
+  d+=` C ${x1+70} ${y-60}, ${x1+90} ${y+70}, ${x1+20} ${y+40} S ${W*.9} ${H*.2}, ${W+40} ${H*.12}`;
+  fio.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  fio.innerHTML=`<path id="caminho" d="${d}" fill="none" stroke="#C8323A" stroke-width="2.2" stroke-linecap="round"/><g id="agulha-a"><path d="M0 -2.4 L-34 0 L0 2.4 Q 12 0 0 -2.4Z" fill="#F3EEE8"/><ellipse cx="-4" cy="0" rx="3" ry="1" fill="#0C0706"/></g>`;
+  const p=fio.querySelector('#caminho'),ag=fio.querySelector('#agulha-a'),L=p.getTotalLength();
+  p.style.strokeDasharray=L;p.style.strokeDashoffset=L;
+  const dur=calma?1:2600,t0=performance.now();
+  requestAnimationFrame(function f(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,2.2);p.style.strokeDashoffset=L*(1-e);
+    const pt=p.getPointAtLength(L*e),pt2=p.getPointAtLength(Math.max(0,L*e-2));const ang=Math.atan2(pt.y-pt2.y,pt.x-pt2.x)*180/Math.PI;
+    ag.setAttribute('transform',`translate(${pt.x} ${pt.y}) rotate(${ang})`);
+    if(k<1)requestAnimationFrame(f);else{ag.style.transition='opacity .6s';ag.style.opacity=0;p.style.transition='opacity 1.2s';p.style.opacity=.35}});
+  setTimeout(()=>A.classList.add('rodando'),0);
+}
+
+// ----- B: mapa a giz -----
+const B=document.getElementById('h-mapa'),cvm=document.getElementById('cv-mapa'),pb=document.getElementById('pinos-b');
+const img=new Image();img.src='img/mapa-regioes.webp';
+const centros=[[16,76],[9,70],[28.6,85],[35.5,75.7],[30,58],[18,50],[16.8,38],[14,20],[29,23.5],[43.6,59],[54.7,69.6],[56.5,80],[50,95],[50.5,42.5],[48,25],[50,5],[65,57.5],[66.8,49],[73.7,73],[89,56],[78.7,36],[80,19]];
+const agulhasB=[[21,82,7],[43,57,3],[54,80,4],[72,70,3],[40,28,1],[79,39,2],[15,37,2],[67,49,5],[30,60,2],[14,20,1]];
+let bRodando=0;
+function mapa(){
+  const id=++bRodando;B.classList.remove('titulo');pb.innerHTML='';document.getElementById('cont-b').textContent='0';
+  const cx=cvm.getContext('2d');const W=cvm.width=cvm.offsetWidth*devicePixelRatio,H=cvm.height=cvm.offsetHeight*devicePixelRatio;
+  const esc=Math.max(W/1564,H/952)*1.04,iw=1564*esc,ih=952*esc,ox=(W-iw)/2,oy=(H-ih)/2;
+  const t0=performance.now(),passo=calma?0:110,cresce=calma?1:700;
+  function desenha(t){if(id!==bRodando)return;cx.clearRect(0,0,W,H);cx.save();cx.beginPath();let fim=true;
+    centros.forEach((c,i)=>{const k=Math.max(0,Math.min(1,(t-t0-i*passo)/cresce));if(k<1)fim=false;if(k<=0)return;const e=1-Math.pow(1-k,3);
+      cx.moveTo(ox+c[0]/100*iw,oy+c[1]/100*ih);cx.arc(ox+c[0]/100*iw,oy+c[1]/100*ih,e*ih*.26,0,Math.PI*2)});
+    cx.clip();if(img.complete)cx.drawImage(img,ox,oy,iw,ih);cx.restore();
+    if(!fim)requestAnimationFrame(desenha);else depois()}
+  function depois(){
+    agulhasB.forEach((a,i)=>setTimeout(()=>{if(id!==bRodando)return;const s=document.createElement('span');s.className='pin';
+      s.style.left=`calc(${(ox/devicePixelRatio)}px + ${a[0]}% * ${iw/W})`;s.style.left=(ox+a[0]/100*iw)/devicePixelRatio+'px';s.style.top=(oy+a[1]/100*ih)/devicePixelRatio+'px';
+      s.innerHTML='<svg viewBox="0 0 30 52" width="16" height="28"><use href="#agulha"/></svg>';pb.appendChild(s);
+      const c=document.getElementById('cont-b');c.textContent=+c.textContent+a[2]},calma?0:i*120));
+    setTimeout(()=>{if(id===bRodando)B.classList.add('titulo')},calma?0:agulhasB.length*120+200)}
+  img.complete?requestAnimationFrame(desenha):img.onload=()=>requestAnimationFrame(desenha);
+}
+
+// ----- C: gruta viva -----
+const C=document.getElementById('h-gruta'),cvv=document.getElementById('vagalumes');let mouse={x:.5,y:.55};
+C.addEventListener('pointermove',e=>{const r=C.getBoundingClientRect();mouse={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};C.style.setProperty('--mx',mouse.x*100+'%');C.style.setProperty('--my',mouse.y*100+'%')});
+(function(){const cx=cvv.getContext('2d');let W,H;const vs=[...Array(46)].map(()=>({x:Math.random(),y:.3+Math.random()*.7,vx:0,vy:0,f:Math.random()*6,r:1+Math.random()*2.2}));
+  (function f(t){if(!cvv.offsetWidth){requestAnimationFrame(f);return}if(W!==cvv.offsetWidth){W=cvv.width=cvv.offsetWidth;H=cvv.height=cvv.offsetHeight}cx.clearRect(0,0,W,H);
+    for(const v of vs){if(!calma){const dx=mouse.x-v.x,dy=mouse.y-v.y,d=Math.hypot(dx,dy);const atr=d<.25?.00006:0;
+      v.vx+=Math.sin(t/1500+v.f)*.00004+dx*atr;v.vy+=Math.cos(t/1700+v.f*1.3)*.00004+dy*atr;v.vx*=.97;v.vy*=.97;v.x+=v.vx;v.y+=v.vy;
+      if(v.x<0)v.x=1;if(v.x>1)v.x=0;if(v.y<.1)v.y=1;if(v.y>1)v.y=.2}
+      const pisca=.45+.55*Math.sin(t/600+v.f*3);const g=cx.createRadialGradient(v.x*W,v.y*H,0,v.x*W,v.y*H,v.r*6);
+      g.addColorStop(0,`rgba(214,245,150,${.9*pisca})`);g.addColorStop(1,'rgba(140,192,111,0)');cx.fillStyle=g;cx.beginPath();cx.arc(v.x*W,v.y*H,v.r*6,0,Math.PI*2);cx.fill()}
+    requestAnimationFrame(f)})(0)})();
+
+// ----- abas e notas -----
+const NOTAS={
+ 'h-parede':[['O que acontece','Uma parede inclinada de posts sobe e desce em colunas, em velocidades diferentes, como um mural sem fim. No centro, a moldura abre e o nome entra.'],['Por que funciona','Mostra na hora que é um lugar cheio de coisa feita por gente. Cada quadro tem quem fez e onde está no mapa.'],['Custo','Baixo. Só CSS. No site os quadros viriam das fanarts mais salvas da semana.']],
+ 'h-letras':[['O que acontece','A tela começa dentro de uma letra: só a arte do jogo, bem de perto. A câmera recua e revela PHARLOOM gigante, com a arte oficial vista através das letras. O mouse arrasta a arte por dentro delas.'],['Por que funciona','É o mais marcante de primeira e o mais limpo. O nome é a imagem.'],['Custo','Baixo. Uma imagem e CSS. Precisa de uma arte forte e liberada para uso.']],
+ 'h-fundo':[['O que acontece','Posts (fanarts, covers, dicas, mods) vêm do fundo da tela na sua direção, devagar, em profundidade. O mouse inclina a câmera. O nome fica parado no meio.'],['Por que funciona','Dá a sensação de entrar num lugar. É o que mais mostra os tipos de post logo de cara.'],['Custo','Médio. CSS 3D e um laço de animação. No celular a inclinação fica desligada.']],
+ 'h-costura':[['O que acontece','Uma agulha atravessa a tela puxando o fio vermelho e costura o título letra por letra. As molduras abrem do centro, a frase e o botão chegam por último.'],['Por que funciona','É a ideia de Silksong (seda, agulha, costura) e já vira a assinatura do site. Começa escuro e quente, como a tela de título.'],['Custo','Baixo. SVG e um pouco de JS. Funciona igual no celular.']],
+ 'h-mapa':[['O que acontece','O mapa a giz se desenha região por região, as agulhas caem nos pontos com posts e um contador sobe. O título só aparece quando o mapa termina.'],['Por que funciona','Mostra o produto antes de explicar: a pessoa vê o mapa e as agulhas e entende. O contador prova que tem gente.'],['Custo','Médio. O contador e as agulhas podem vir da API de verdade. Mapa grande no celular precisa de um corte próprio.']],
+ 'h-gruta':[['O que acontece','A gruta de musgo respira devagar, a névoa corre, vagalumes flutuam e se aproximam do cursor, que vira uma lanterna abrindo luz no escuro.'],['Por que funciona','É o mais atmosférico e o mais "estar lá dentro". Convida a mexer o mouse.'],['Custo','Médio. No celular não tem cursor: a lanterna precisa seguir o dedo ou ficar parada. Depende de uma arte de fundo forte.']]
+};
+const aviso=document.getElementById('nota');let atual='h-costura';
+function mostrar(id){atual=id;document.querySelectorAll('.aba').forEach(a=>a.setAttribute('aria-selected',a.dataset.h===id));
+  ['h-costura','h-mapa','h-gruta','h-parede','h-letras','h-fundo'].forEach(h=>document.getElementById(h).hidden=h!==id);
+  aviso.innerHTML=NOTAS[id].map(([t,p])=>`<div><b>${t}</b><p>${p}</p></div>`).join('');
+  document.getElementById('repetir').hidden=['h-gruta','h-parede','h-fundo'].includes(id);
+  if(id==='h-costura')costura();if(id==='h-mapa')mapa();if(id==='h-parede')heroParede();if(id==='h-letras')heroLetras();if(id==='h-fundo')heroFundo()}
+document.querySelectorAll('.aba').forEach(a=>a.onclick=()=>mostrar(a.dataset.h));
+document.getElementById('repetir').onclick=()=>mostrar(atual);
+mostrar('h-costura');addEventListener('resize',()=>{if(atual==='h-costura')costura()});
+
+// ----- banco -----
+const banco=document.getElementById('cta-banco'),sentar=document.getElementById('sentar');
+['pointerenter','focus'].forEach(ev=>sentar.addEventListener(ev,()=>banco.classList.add('sentar')));
+
+// ===== novos =====
+const $=s=>document.querySelector(s);
+function letrasN(txt,atraso,passo){const m=(txt.length-1)/2;
+  return [...txt].map((c,i)=>`<span class="letra" aria-hidden="true" style="animation-delay:${(atraso+Math.abs(i-m)*passo).toFixed(2)}s">${c===' '?'&nbsp;':c}</span>`).join('')}
+function lockupN(el,atraso){el.innerHTML=`<svg class="moldura abre orn" viewBox="0 0 600 120" aria-hidden="true" style="--d:${atraso}s"><use href="#t-agulha"/></svg>
+  <div class="l1" aria-label="Hollow Page">${letrasN('HOLLOW PAGE',atraso+.55,.05)}</div><div class="l2" aria-label="Pharloom">${letrasN('Pharloom',atraso+.4,.08)}</div>
+  <svg class="moldura abre orn" viewBox="0 0 600 120" aria-hidden="true" style="transform:scaleY(-1);--d:${atraso+1}s"><use href="#t-carretel"/></svg>
+  <p class="tese depois" style="--d:${atraso+1.7}s">Um mapa do reino onde cada ponto guarda o que os fãs fizeram ali.</p>
+  <div class="acoes depois" style="--d:${atraso+2}s"><a class="bt" href="#ctas">Criar conta</a><button class="lk"><svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg>Já tenho conta<svg class="orn" viewBox="0 0 80 145"><use href="#seta-lateral"/></svg></button></div>`}
+function reacende(el){el.classList.remove('vivo');void el.offsetWidth;el.classList.add('vivo')}
+const NOMES=['lira','tecelã','maru','pinmaster_fã','oruga','sino_torto','vel','agulhinha','casca','fiandeira','bruma','carretel'];
+const LUGARES=['Moss Grotto','Bone Bottom','Bellhart','Deep Docks','The Marrow','Far Fields','Greymoor','Shellwood','The Citadel','Hunter’s March'];
+const foto=(t,i)=>`img/${t}${String(i).padStart(2,'0')}.webp`;
+
+// D: a parede
+(function(){const plano=$('#plano');let h='';
+  for(let c=0;c<6;c++){let col='';for(let k=0;k<7;k++){const i=(c*3+k*7)%10+1,r=(c+k)%3!==0,n=NOMES[(c*5+k)%NOMES.length],l=LUGARES[(c+k*3)%LUGARES.length];
+      col+=`<div class="tile ${r?'r':'p'}" style="background-image:url(${foto(r?'r':'p',i)})"><i>@${n} · ${l}</i></div>`}
+    h+=`<div class="coluna${c%2?' desce':''}" style="--t:${46+c*7}s">${col}${col}</div>`}
+  plano.innerHTML=h;lockupN($('#h-parede .lockup'),.9)})();
+function heroParede(){reacende($('#h-parede'))}
+
+// E: letras-janela
+const HE=$('#h-letras');let bx=50,alvoBx=50;
+HE.addEventListener('pointermove',e=>{const r=HE.getBoundingClientRect();alvoBx=20+60*(e.clientX-r.left)/r.width});
+(function f(t){if(!HE.hidden){alvoBx+=calma?0:Math.sin(t/4000)*.02;bx+=(alvoBx-bx)*.04;$('#janela').style.setProperty('--bx',bx+'%')}requestAnimationFrame(f)})(0);
+function heroLetras(){HE.classList.remove('vivo');void HE.offsetWidth;requestAnimationFrame(()=>HE.classList.add('vivo'))}
+
+// F: profundidade
+const HF=$('#h-fundo'),m3=$('#mundo3d');lockupN($('#h-fundo .lockup'),.5);
+const TIPOS=['arte','arte','arte','texto','audio','arte','mod'];
+const TEXTOS=['Dá pra pular o espinho de Bone Bottom segurando o salto.','Ninguém fala da música da Marrow.','Achei o banco escondido atrás da cachoeira.'];
+const cartas=[...Array(26)].map((_,i)=>{const el=document.createElement('div');el.className='c3';const t=TIPOS[i%TIPOS.length],n=NOMES[i%NOMES.length],l=LUGARES[(i*3)%LUGARES.length],k=i%10+1;
+  if(t==='arte'){const r=i%2;el.style.width=(r?170:250)+'px';el.innerHTML=`<div class="img" style="background-image:url(${foto(r?'r':'p',k)});aspect-ratio:${r?'420/519':'720/315'}"></div><span class="linha"><span class="av"></span><b>@${n}</b> · ${l}</span>`}
+  else if(t==='texto'){el.style.width='220px';el.innerHTML=`<span class="linha"><span class="av"></span><b>@${n}</b></span><p class="txt">${TEXTOS[i%3]}</p><span>${l}</span>`}
+  else if(t==='audio'){el.style.width='210px';el.innerHTML=`<span class="linha"><span class="av"></span><b>@${n}</b> · cover</span><div class="barras">${[...Array(22)].map(()=>`<span style="height:${20+Math.random()*80}%"></span>`).join('')}</div><span>2:47 · ${l}</span>`}
+  else{el.style.width='210px';el.innerHTML=`<span class="linha"><span class="av"></span><b>@${n}</b> · mod</span><b>Mapa completo v1.2</b><span>${l}</span>`}
+  m3.appendChild(el);return{el,z:-2600+i*117,x:0,y:0,novo:true}});
+function lugar(c){let x,y;do{x=(Math.random()-.5)*1300;y=(Math.random()-.5)*800}while(Math.abs(x)<300&&Math.abs(y)<230);c.x=x;c.y=y}
+cartas.forEach(lugar);
+let fmx=0,fmy=0;HF.addEventListener('pointermove',e=>{const r=HF.getBoundingClientRect();fmx=(e.clientX-r.left)/r.width-.5;fmy=(e.clientY-r.top)/r.height-.5;m3.style.transform=`rotateY(${fmx*10}deg) rotateX(${-fmy*8}deg)`});
+let ultimo=0;(function f(t){const dt=Math.min(50,t-ultimo);ultimo=t;if(!HF.hidden){for(const c of cartas){if(!calma)c.z+=dt*.16;if(c.z>520){c.z-=3040;lugar(c)}
+    const op=Math.min(1,(c.z+2600)/700)*Math.min(1,(520-c.z)/260);c.el.style.opacity=op.toFixed(3);c.el.style.transform=`translate(-50%,-50%) translate3d(${c.x}px,${c.y}px,${c.z}px)`}}
+  requestAnimationFrame(f)})(0);
+function heroFundo(){reacende(HF)}
+
+// finais: o mural
+const INS=['<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#102817" stroke="#8CC06F" stroke-width="1.8"/><path d="M24 34 C 24 26, 23 20, 24 14" fill="none" stroke="#8CC06F" stroke-width="2"/><path d="M24 22 C 16 22, 13 15, 14 11 C 20 11, 24 15, 24 22Z" fill="#8CC06F"/><path d="M24 18 C 31 18, 35 12, 34 8 C 28 8, 24 12, 24 18Z" fill="#b6e094"/></svg>',
+ '<svg viewBox="0 0 48 48"><path d="M24 2 L45 24 L24 46 L3 24Z" fill="#3a1416" stroke="#F3EEE8" stroke-width="1.6"/><path d="M13 36 L33 11 Q35.5 8.5 34.6 12 L15 37Z" fill="#F3EEE8"/><path d="M33.5 12 C 40 16, 30 24, 24 21 S 14 26, 18 32" fill="none" stroke="#E8636A" stroke-width="1.8"/></svg>'];
+const RET=c=>`<svg viewBox="0 0 48 48"><path d="M17 12 C 15 6, 10 4, 8 7" fill="none" stroke="#F3EEE8" stroke-width="2" stroke-linecap="round"/><path d="M31 12 C 33 6, 38 4, 40 7" fill="none" stroke="#F3EEE8" stroke-width="2" stroke-linecap="round"/><path d="M10 48 C 12 36, 16 32, 24 32 C 32 32, 36 36, 38 48Z" fill="${c}"/><path d="M24 9 C 35 17, 34 33, 24 33 C 14 33, 13 17, 24 9Z" fill="#F3EEE8"/><ellipse cx="20.3" cy="23" rx="2.4" ry="3.6" fill="#0C0706"/><ellipse cx="27.7" cy="23" rx="2.4" ry="3.6" fill="#0C0706"/></svg>`;
+const TITULOS=['Cartógrafa de Bone Bottom','Ouvinte da Marrow','Primeira agulha','Tecelã de Bellhart','Andarilho das Docas','Quem achou o banco'];
+const CAPAS=['#7a2a2a','#376742','#4a2220','#2a4a5a','#6a4a2a'];
+function membros(off){let h='';for(let i=0;i<8;i++){const k=(i+off)%12;h+=`<div class="membro"><div class="capa" style="background-image:url(${foto('p',k%10+1)})"></div><div class="info"><div class="ret">${RET(CAPAS[k%5])}</div>
+  <span class="nm"><b>@${NOMES[k]}</b><span class="ins">${INS[k%2]}</span></span><span class="tt">${TITULOS[k%6]}</span><small>${12+k*7} posts · ${2+k%6} regiões</small></div></div>`}return h+h}
+$('#fila-1').innerHTML=membros(0);$('#fila-2').innerHTML=membros(5);
+
+// finais: agora mesmo
+const ACOES=[['arte','deixou uma fanart em'],['audio','postou um cover em'],['texto','deixou uma dica em'],['arte','deixou uma fanart em'],['video','postou um vídeo em'],['mod','publicou um mod em']];
+const pilha=$('#pilha');let ia=0,avisos=[];
+function novoAviso(){const [t,frase]=ACOES[ia%ACOES.length],n=NOMES[(ia*7)%NOMES.length],l=LUGARES[(ia*3)%LUGARES.length];ia++;
+  const el=document.createElement('div');el.className='aviso novo-aviso';
+  const mini=t==='arte'||t==='video'?`<div class="mini" style="background-image:url(${foto('p',ia%10+1)})"></div>`:`<div class="mini icone">${t==='audio'?'♪':t==='mod'?'⚙':'❝'}</div>`;
+  el.innerHTML=`<svg class="k orn" viewBox="0 0 120 120" aria-hidden="true"><use href="#k-fio"/></svg>${mini}<p><b>@${n}</b> ${frase} <b>${l}</b><small>agora</small></p>`;
+  pilha.prepend(el);avisos.unshift(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('novo-aviso')));
+  avisos.forEach((a,i)=>{a.style.transform=i?`translateY(${i*84}px) scale(${1-i*.03})`:'';a.style.opacity=i<5?String(1-i*.17):'0';if(i)a.querySelector('small').textContent=`há ${i*2} min`});
+  if(avisos.length>6)avisos.pop().remove();
+  const h=$('#n-hoje');h.textContent=+h.textContent+1;const p=$('#n-posts');p.textContent=(+p.textContent.replace('.','')+1).toLocaleString('pt-BR')}
+for(let i=0;i<4;i++)novoAviso();setInterval(()=>{if(!calma)novoAviso()},2600);
+
+// finais: o mosaico
+const mos=$('#mosaico'),CM=$('#cta-mosaico');
+for(let r=0;r<4;r++)for(let c=0;c<12;c++){const p=document.createElement('div');p.className='peca-m';const dc=c-5.5,dr=r-1.5;
+  p.style.backgroundPosition=`${c/11*100}% ${r/3*100}%`;p.style.setProperty('--de',`translate(${dc*60+(Math.random()-.5)*160}px,${dr*90+(Math.random()-.5)*160}px) rotate(${(Math.random()-.5)*50}deg) scale(.5)`);
+  p.style.setProperty('--dl',(Math.hypot(dc,dr*2)*.09).toFixed(2)+'s');mos.appendChild(p)}
+function montar(){CM.classList.remove('junto','vivo');void CM.offsetWidth;CM.classList.add('junto');setTimeout(()=>CM.classList.add('vivo'),10)}
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){montar();o.disconnect()}},{threshold:.4}).observe(CM);
+$('#repetir-mosaico').onclick=montar;
+
+})();
+</script>
