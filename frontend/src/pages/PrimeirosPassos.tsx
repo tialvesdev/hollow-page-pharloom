@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { lerErro } from '../app/api';
 import { CenaDeArea } from '../components/CenaDeArea';
+import { PainelDoVendedor } from '../components/PainelDoVendedor';
 import {
   useResponderSpoilersMutation,
   useSessaoQuery,
@@ -129,140 +130,154 @@ export function PrimeirosPassos() {
   return (
     <div className="acesso acesso--passos">
       <CenaDeArea
-        img="/img/musgo.webp"
+        img="/img/conversa-musgo.webp"
         alt="Hornet em Moss Grotto, ao lado de uma gaiola coberta de musgo"
-        foco="72% 50%"
-        area="Moss Grotto"
+        foco="85% 50%"
       />
 
       <main className="acesso__lado">
-        {etapa === 'pronto' ? (
-          <section className="passos" aria-labelledby="t-pronto">
-            <header className="acesso__cabeca">
-              <h1 id="t-pronto">Tudo pronto, @{conta?.nome}</h1>
-              <p className="acesso__lore">Você começa em Moss Grotto, como no jogo.</p>
-              <p className="acesso__nota">
-                {evita
-                  ? 'Posts sobre partes que você ainda não jogou ficam escondidos.'
-                  : 'Você vê tudo o que o pessoal deixou, sem filtro.'}
-              </p>
-            </header>
-            <div className="acesso__fim">
-              <button
-                type="button"
-                className="bt bt--largo"
-                onClick={() => navegar('/mapa', { replace: true })}
-              >
-                Começar em Moss Grotto
-              </button>
-            </div>
-          </section>
-        ) : (
-          <form
-            className="passos"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (podeSeguir) continuar();
-            }}
-            aria-labelledby="t-passo"
-          >
-            <p className="passos__conta">
-              Pergunta {numero} de {total}
-            </p>
-
-            {etapa === 'spoiler' && (
-              <>
-                <header className="acesso__cabeca">
-                  <h1 id="t-passo">Spoiler te incomoda?</h1>
-                  <p className="acesso__nota">
-                    O pessoal posta sobre o jogo inteiro: chefes, finais, segredos. Dá para esconder
-                    o que você ainda não viu.
-                  </p>
-                </header>
-                <fieldset className="escolha-dupla">
-                  <legend className="sr">Spoiler te incomoda?</legend>
-                  {[
-                    {
-                      v: true,
-                      titulo: 'Sim, quero evitar',
-                      texto: 'Você diz até onde jogou e o resto fica escondido.',
-                    },
-                    {
-                      v: false,
-                      titulo: 'Não ligo',
-                      texto: 'Você vê tudo o que o pessoal deixou no mapa.',
-                    },
-                  ].map((o) => (
-                    <label
-                      key={String(o.v)}
-                      className={`escolha-dupla__op${evita === o.v ? ' escolha-dupla__op--marcada' : ''}`}
-                    >
-                      <input
-                        type="radio"
-                        name="evita"
-                        checked={evita === o.v}
-                        onChange={() => setEvita(o.v)}
-                      />
-                      <b>{o.titulo}</b>
-                      <span>{o.texto}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              </>
-            )}
-
-            {etapa === 'hk' && (
-              <>
-                <header className="acesso__cabeca">
-                  <h1 id="t-passo">Até onde você jogou Hollow Knight?</h1>
-                  <p className="acesso__nota">
-                    O primeiro jogo. Escolha o ponto mais longe que você chegou.
-                  </p>
-                </header>
-                <Trilha
-                  nome="hk"
-                  legenda="Até onde você jogou Hollow Knight"
-                  opcoes={HOLLOW_KNIGHT}
-                  valor={hk}
-                  escolher={setHk}
-                />
-              </>
-            )}
-
-            {etapa === 'silksong' && (
-              <>
-                <header className="acesso__cabeca">
-                  <h1 id="t-passo">E Silksong?</h1>
-                  <p className="acesso__nota">Escolha o ponto mais longe que você chegou.</p>
-                </header>
-                <Trilha
-                  nome="silksong"
-                  legenda="Até onde você jogou Silksong"
-                  opcoes={SILKSONG}
-                  valor={silksong}
-                  escolher={setSilksong}
-                />
-              </>
-            )}
-
-            {erro && (
-              <p className="aviso-erro" role="alert">
-                {erro}
-              </p>
-            )}
-
-            <div className="passos__acoes">
-              {etapa !== 'spoiler' && (
-                <button type="button" className="bt bt--sec" onClick={voltar}>
-                  Voltar
+        <PainelDoVendedor
+          rotulo="Primeiro acesso"
+          teclas={
+            etapa === 'pronto'
+              ? [{ tecla: 'Enter', texto: 'Começar' }]
+              : [
+                  { tecla: 'Enter', texto: ultima ? 'Concluir' : 'Continuar' },
+                  ...(etapa === 'spoiler' ? [] : [{ tecla: 'Esc', texto: 'Voltar' }]),
+                ]
+          }
+          aoVoltar={etapa === 'hk' || etapa === 'silksong' ? voltar : undefined}
+        >
+          {etapa === 'pronto' ? (
+            <section className="passos" aria-labelledby="t-pronto">
+              <header className="acesso__cabeca">
+                <h1 id="t-pronto">Tudo pronto, @{conta?.nome}</h1>
+                <p className="acesso__lore">Você começa em Moss Grotto, como no jogo.</p>
+                <p className="acesso__nota">
+                  {evita
+                    ? 'Posts sobre partes que você ainda não jogou ficam escondidos.'
+                    : 'Você vê tudo o que o pessoal deixou, sem filtro.'}
+                </p>
+              </header>
+              <div className="acesso__fim">
+                <button
+                  type="button"
+                  className="bt bt--largo"
+                  // Enter já começa: o botão recebe o foco quando a tela aparece.
+                  autoFocus
+                  onClick={() => navegar('/mapa', { replace: true })}
+                >
+                  Começar em Moss Grotto
                 </button>
+              </div>
+            </section>
+          ) : (
+            <form
+              className="passos"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (podeSeguir) continuar();
+              }}
+              aria-labelledby="t-passo"
+            >
+              <p className="passos__conta">
+                Pergunta {numero} de {total}
+              </p>
+
+              {etapa === 'spoiler' && (
+                <>
+                  <header className="acesso__cabeca">
+                    <h1 id="t-passo">Spoiler te incomoda?</h1>
+                    <p className="acesso__nota">
+                      O pessoal posta sobre o jogo inteiro: chefes, finais, segredos. Dá para
+                      esconder o que você ainda não viu.
+                    </p>
+                  </header>
+                  <fieldset className="escolha-dupla">
+                    <legend className="sr">Spoiler te incomoda?</legend>
+                    {[
+                      {
+                        v: true,
+                        titulo: 'Sim, quero evitar',
+                        texto: 'Você diz até onde jogou e o resto fica escondido.',
+                      },
+                      {
+                        v: false,
+                        titulo: 'Não ligo',
+                        texto: 'Você vê tudo o que o pessoal deixou no mapa.',
+                      },
+                    ].map((o) => (
+                      <label
+                        key={String(o.v)}
+                        className={`escolha-dupla__op${evita === o.v ? ' escolha-dupla__op--marcada' : ''}`}
+                      >
+                        <input
+                          type="radio"
+                          name="evita"
+                          checked={evita === o.v}
+                          onChange={() => setEvita(o.v)}
+                        />
+                        <b>{o.titulo}</b>
+                        <span>{o.texto}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                </>
               )}
-              <button type="submit" className="bt" disabled={!podeSeguir || isLoading}>
-                {isLoading ? 'Salvando…' : ultima ? 'Concluir' : 'Continuar'}
-              </button>
-            </div>
-          </form>
-        )}
+
+              {etapa === 'hk' && (
+                <>
+                  <header className="acesso__cabeca">
+                    <h1 id="t-passo">Até onde você jogou Hollow Knight?</h1>
+                    <p className="acesso__nota">
+                      O primeiro jogo. Escolha o ponto mais longe que você chegou.
+                    </p>
+                  </header>
+                  <Trilha
+                    nome="hk"
+                    legenda="Até onde você jogou Hollow Knight"
+                    opcoes={HOLLOW_KNIGHT}
+                    valor={hk}
+                    escolher={setHk}
+                  />
+                </>
+              )}
+
+              {etapa === 'silksong' && (
+                <>
+                  <header className="acesso__cabeca">
+                    <h1 id="t-passo">E Silksong?</h1>
+                    <p className="acesso__nota">Escolha o ponto mais longe que você chegou.</p>
+                  </header>
+                  <Trilha
+                    nome="silksong"
+                    legenda="Até onde você jogou Silksong"
+                    opcoes={SILKSONG}
+                    valor={silksong}
+                    escolher={setSilksong}
+                  />
+                </>
+              )}
+
+              {erro && (
+                <p className="aviso-erro" role="alert">
+                  {erro}
+                </p>
+              )}
+
+              <div className="passos__acoes">
+                {etapa !== 'spoiler' && (
+                  <button type="button" className="bt bt--sec" onClick={voltar}>
+                    Voltar
+                  </button>
+                )}
+                <button type="submit" className="bt" disabled={!podeSeguir || isLoading}>
+                  {isLoading ? 'Salvando…' : ultima ? 'Concluir' : 'Continuar'}
+                </button>
+              </div>
+            </form>
+          )}
+        </PainelDoVendedor>
       </main>
     </div>
   );

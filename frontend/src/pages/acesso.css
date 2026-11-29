@@ -1,19 +1,20 @@
-/* Entrar, criar conta e primeiro acesso: uma cena do jogo de um lado, o formulário do outro. */
+/* Entrar, criar conta e primeiro acesso: como a conversa com um vendedor no jogo.
+   A cena ocupa a tela toda, com a Hornet parada à esquerda; o painel fica à direita. */
 
 .acesso {
+  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 500px);
+  padding: 4vh max(24px, 6vw) 4vh 0;
   background: var(--breu);
 }
 
-/* A cena: imagem nítida, um zoom lento e brasas por cima. */
+/* A cena: imagem nítida, um zoom bem lento e brasas por cima. */
 .cena-area {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
+  position: fixed;
+  inset: 0;
   overflow: hidden;
   background: var(--breu);
 }
@@ -23,22 +24,22 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: deriva 32s ease-in-out infinite alternate;
+  animation: deriva 40s ease-in-out infinite alternate;
 }
 @keyframes deriva {
   from {
     transform: scale(1.02);
   }
   to {
-    transform: scale(1.1) translate(-1.5%, -1%);
+    transform: scale(1.07) translate(-1%, -0.5%);
   }
 }
-/* Escurece só a borda que encosta no formulário e o pé da cena. */
+/* Escurece um pouco o lado do painel, como o jogo faz atrás do menu da loja. */
 .cena-area__veu {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 62%, var(--breu)),
-    linear-gradient(transparent 70%, rgba(12, 7, 6, 0.75));
+  background: linear-gradient(90deg, transparent 45%, rgba(12, 7, 6, 0.55)),
+    linear-gradient(transparent 75%, rgba(12, 7, 6, 0.5));
   pointer-events: none;
 }
 .cena-area .brasas {
@@ -48,103 +49,132 @@
   height: 100%;
   pointer-events: none;
 }
-/* O letreiro de área, como quando você entra num lugar do jogo. */
-.cena-area__letreiro {
-  position: absolute;
-  left: 50%;
-  top: 11%;
-  translate: -46% 0;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  width: min(440px, 76%);
-  color: var(--osso);
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
-  pointer-events: none;
-}
-.cena-area__letreiro span {
-  font-family: var(--f-titulo);
-  font-weight: 600;
-  font-size: clamp(34px, 4.2vw, 58px);
-  letter-spacing: 0.06em;
-  line-height: 1.05;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  animation: letreiro-texto 1s ease-out 0.5s forwards;
-}
-.cena-area__moldura {
-  width: 100%;
-  height: auto;
-  clip-path: inset(0 50% 0 50%);
-  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.8));
-  animation: letreiro-abre 1.3s cubic-bezier(0.6, 0, 0.2, 1) 0.2s forwards;
-}
-@keyframes letreiro-abre {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes letreiro-texto {
-  from {
-    opacity: 0;
-    letter-spacing: 0.2em;
-  }
-  to {
-    opacity: 1;
-  }
-}
 
-/* O lado do formulário: uma coluna estreita, alinhada à esquerda, com bastante ar. */
 .acesso__lado {
+  position: relative;
+  grid-column: 2;
   display: grid;
-  grid-template-rows: auto 1fr;
-  padding: 28px clamp(24px, 5vw, 72px) 48px;
+  align-content: center;
   min-width: 0;
 }
 .acesso__topo {
-  margin-left: -4px;
+  position: fixed;
+  top: 18px;
+  left: max(16px, 3vw);
+  z-index: 3;
+  padding-inline: 6px;
+  background: rgba(12, 7, 6, 0.55);
 }
+
+/* O painel do vendedor */
+.vendedor {
+  position: relative;
+  display: grid;
+}
+.vendedor__floreio {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--osso);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+  position: relative;
+  z-index: 1;
+}
+.vendedor__floreio--cima {
+  margin-bottom: -34px;
+}
+/* Fundo escuro e translúcido, sem borda dos lados, que some nas pontas como no jogo. */
+.vendedor__miolo {
+  /* Cabe na tela com os dois floreios e as teclas; o resto rola dentro do painel. */
+  max-height: calc(100vh - 230px);
+  max-height: calc(100dvh - 230px);
+  overflow-y: auto;
+  padding: 50px clamp(28px, 3vw, 44px) 70px;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 5, 5, 0.6),
+    rgba(8, 5, 5, 0.86) 12%,
+    rgba(8, 5, 5, 0.86) 88%,
+    rgba(8, 5, 5, 0.6)
+  );
+  backdrop-filter: blur(3px);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(243, 238, 232, 0.3) transparent;
+}
+.vendedor__pe {
+  margin-top: -34px;
+  display: grid;
+  justify-items: center;
+}
+.vendedor__teclas {
+  display: flex;
+  gap: 28px;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--osso);
+  text-shadow: 0 1px 6px #000;
+}
+.vendedor__teclas span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.vendedor__teclas kbd {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 13px;
+  border: 1.5px solid var(--osso);
+  font-family: var(--f-ui);
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(12, 7, 6, 0.7);
+}
+
+/* O formulário dentro do painel: título no centro, como o nome do item na loja. */
 .acesso__form,
 .passos {
-  align-self: center;
   display: grid;
-  gap: 44px;
-  width: min(420px, 100%);
-  padding-block: 40px;
+  gap: 30px;
 }
 .acesso__cabeca {
   display: grid;
-  gap: 14px;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
 }
 .acesso__cabeca h1 {
-  font-size: clamp(36px, 4vw, 48px);
+  font-size: clamp(30px, 2.8vw, 40px);
   letter-spacing: 0.03em;
-  line-height: 1.08;
+  line-height: 1.1;
 }
 .acesso__lore {
   font-family: var(--f-lore);
   font-style: italic;
-  font-size: 23px;
+  font-size: 21px;
   line-height: 1.35;
   color: var(--osso);
 }
 .acesso__nota {
   color: var(--nevoa);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.6;
-  max-width: 38ch;
+  max-width: 36ch;
 }
 .acesso__campos {
   display: grid;
-  gap: 30px;
+  gap: 22px;
 }
 .acesso__fim {
   display: grid;
-  gap: 24px;
+  gap: 20px;
+  justify-items: center;
 }
 .acesso__fim .bt {
-  min-height: 52px;
+  min-height: 50px;
+  justify-content: center;
 }
 .acesso__troca {
   color: var(--nevoa);
@@ -160,7 +190,8 @@
   gap: 36px;
 }
 .passos__conta {
-  margin-bottom: -16px;
+  margin-bottom: -20px;
+  text-align: center;
   color: var(--nevoa);
   font-size: 15px;
 }
@@ -297,36 +328,27 @@
 }
 
 @media (max-width: 900px) {
+  /* No celular a cena vira uma faixa em cima e o painel vem embaixo. */
   .acesso {
     grid-template-columns: 1fr;
+    padding: 0;
   }
   .cena-area {
     position: relative;
-    height: 36vh;
-    min-height: 240px;
+    height: 34vh;
+    min-height: 220px;
   }
   .cena-area__veu {
-    background: linear-gradient(transparent 55%, var(--breu));
-  }
-  .cena-area__letreiro {
-    top: 58%;
-    translate: -50% -50%;
-    width: min(300px, 80%);
+    background: linear-gradient(transparent 50%, var(--breu));
   }
   .acesso__lado {
-    padding-top: 18px;
+    grid-column: 1;
+    padding: 0 12px 24px;
+    margin-top: -40px;
   }
-  .acesso__topo {
-    position: absolute;
-    top: 14px;
-    left: 16px;
-    z-index: 2;
-    padding-inline: 6px;
-    background: rgba(12, 7, 6, 0.7);
-  }
-  .acesso__form,
-  .passos {
-    padding-block: 8px 24px;
-    gap: 36px;
+  .vendedor__miolo {
+    max-height: none;
+    overflow: visible;
+    padding-inline: 20px;
   }
 }
