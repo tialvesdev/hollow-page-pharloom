@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { RequerSessao } from './features/auth/RequerSessao';
-import { Inicio } from './pages/Inicio';
+import { Inicio } from './pages/inicio/Inicio';
 import { Acesso } from './pages/Acesso';
 import { Mapa } from './pages/Mapa';
 

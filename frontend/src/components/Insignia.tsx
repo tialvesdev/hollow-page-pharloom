@@ -31,6 +31,23 @@ const DESENHOS = {
       />
     </>
   ),
+  carretel: (
+    <>
+      <circle cx="24" cy="24" r="21" fill="#2a1a0c" stroke="#F2AA57" strokeWidth="1.8" />
+      <rect
+        x="14"
+        y="17"
+        width="20"
+        height="14"
+        rx="2"
+        fill="none"
+        stroke="#F2AA57"
+        strokeWidth="2"
+      />
+      <path d="M14 21 H34 M14 27 H34" stroke="#F2AA57" strokeWidth="1.4" />
+      <path d="M11 24 H14 M34 24 H37" stroke="#F3EEE8" strokeWidth="2" />
+    </>
+  ),
 } as const;
 
 export type IdInsignia = keyof typeof DESENHOS;
